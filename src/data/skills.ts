@@ -1,6 +1,6 @@
 import {
   siC, siCplusplus, siCss, siElectron, siExpress, siGit, siGithub, siHtml5, siJavascript,
-  siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siPython, siReact, siTailwindcss,
+  siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siPython, siReact, siSupabase, siTailwindcss,
   siTypescript, siVitest,
   type SimpleIcon,
 } from 'simple-icons';
@@ -41,6 +41,7 @@ export const skillTiers: { id: 'daily' | 'familiar'; skills: Skill[] }[] = [
       { name: 'Express', category: 'backend', icon: siExpress },
       { name: 'SQL · PostgreSQL', category: 'backend', icon: siPostgresql, tag: 'PostgreSQL' },
       { name: 'Prisma', category: 'backend', icon: siPrisma },
+      { name: 'Supabase', category: 'backend', icon: siSupabase },
       { name: 'Electron', category: 'desktop', icon: siElectron },
       { name: 'Vitest', category: 'testing', icon: siVitest },
       { name: 'Pygame', category: 'games', monogram: 'Pg' },

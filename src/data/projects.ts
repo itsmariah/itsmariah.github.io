@@ -1,4 +1,4 @@
-import { Bird, CakeSlice, CalendarDays, Rocket, Scissors, Wallet, type LucideIcon } from 'lucide-react';
+import { Bird, CakeSlice, CalendarDays, PencilRuler, Rocket, Scissors, Wallet, type LucideIcon } from 'lucide-react';
 import type { Localized } from '../i18n/I18nProvider';
 
 export interface ProjectImage {
@@ -175,6 +175,42 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/itsmariah/mistydoces',
     accent: '#8e6fb3',
     icon: CakeSlice,
+    frame: 'browser',
+    images: [],
+  },
+  {
+    id: 'papele',
+    name: 'Papelê',
+    status: 'in-progress',
+    story: {
+      problem: {
+        pt: 'Uma papelaria real precisava vender online sem depender de um gateway de pagamento por enquanto, mas sem abrir mão de controle: estoque reservado enquanto o cliente fala com a loja, histórico de cada pedido e uma equipe com permissões diferentes.',
+        en: 'A real stationery shop needed to sell online without relying on a payment gateway for now, while keeping control: stock reserved while customers talk to the shop, a history of every order, and a team with different permissions.',
+      },
+      solution: {
+        pt: 'Uma loja virtual em que o pedido é salvo no banco, com preço, frete e estoque calculados no servidor, e finalizado pelo WhatsApp. A equipe acompanha pedidos, estoque, produtos e clientes num painel com níveis de acesso.',
+        en: 'An online store where each order is saved to the database, with prices, shipping, and stock calculated on the server, and then completed over WhatsApp. The team manages orders, stock, products, and customers in a dashboard with access levels.',
+      },
+      result: {
+        pt: 'Catálogo, conta do cliente, carrinho, pedidos, estoque e painel administrativo já estão prontos. Os próximos passos são campanhas, relatórios e o lançamento com domínio próprio.',
+        en: 'The catalog, customer accounts, cart, orders, stock, and admin dashboard are done. Next up are campaigns, reports, and launching on its own domain.',
+      },
+    },
+    description: {
+      pt: 'Loja virtual completa para uma papelaria real: catálogo com busca, carrinho, pedidos finalizados pelo WhatsApp, controle de estoque com reserva e painel administrativo com níveis de acesso.',
+      en: 'A full online store for a real stationery shop: searchable catalog, cart, orders completed over WhatsApp, stock control with reservations, and an admin dashboard with role-based access.',
+    },
+    highlights: [
+      { pt: 'Busca em português que ignora acentos e aceita palavras incompletas, com filtros e subcategorias', en: 'Portuguese full-text search that ignores accents and matches partial words, with filters and subcategories' },
+      { pt: 'Carrinho sem login, frete por bairro e pedido enviado pelo WhatsApp a partir do pedido salvo', en: 'Cart without sign-in, shipping by neighborhood, and a WhatsApp message built from the saved order' },
+      { pt: 'Reserva de estoque com prazo e baixa, cancelamento e ajustes feitos por funções SQL transacionais', en: 'Time-limited stock reservations, with confirmation, cancellation, and adjustments handled by transactional SQL functions' },
+      { pt: 'Painel com quatro níveis de acesso e permissões por ação: pedidos, produtos, estoque, clientes e equipe', en: 'Dashboard with four access levels and per-action permissions: orders, products, stock, customers, and team' },
+      { pt: 'Row Level Security em todas as tabelas, com testes automáticos por papel no GitHub Actions', en: 'Row Level Security on every table, with automated per-role tests on GitHub Actions' },
+    ],
+    tags: ['TypeScript', 'Next.js', 'React', 'Tailwind CSS', 'Supabase', 'PostgreSQL'],
+    repoUrl: 'https://github.com/itsmariah/papele',
+    accent: '#d63a3a',
+    icon: PencilRuler,
     frame: 'browser',
     images: [],
   },
