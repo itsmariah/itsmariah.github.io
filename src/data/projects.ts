@@ -176,7 +176,13 @@ export const projects: Project[] = [
     accent: '#8e6fb3',
     icon: CakeSlice,
     frame: 'browser',
-    images: [],
+    images: [
+      img('mistydoces', 'mistydoces_landing.webp', 'Landing', 'Landing'),
+      img('mistydoces', 'mistydoces_ladingdarkmode.webp', 'Landing no modo escuro', 'Landing in dark mode'),
+      img('mistydoces', 'mistydoces_about.webp', 'Nossa história', 'Our story'),
+      img('mistydoces', 'mistydoces_carrinho.webp', 'Carrinho', 'Cart'),
+      img('mistydoces', 'mistydoces_dashboard.webp', 'Painel administrativo', 'Admin dashboard'),
+    ],
   },
   {
     id: 'papele',
@@ -212,7 +218,14 @@ export const projects: Project[] = [
     accent: '#d63a3a',
     icon: PencilRuler,
     frame: 'browser',
-    images: [],
+    images: [
+      img('papele', 'papele_landing.webp', 'Landing', 'Landing'),
+      img('papele', 'papele_landing2.webp', 'Categorias e destaques', 'Categories and featured items'),
+      img('papele', 'papele_produtos2.webp', 'Catálogo com filtros', 'Catalog with filters'),
+      img('papele', 'papele_produto_individual.webp', 'Página do produto', 'Product page'),
+      img('papele', 'papele_dashboard.webp', 'Painel: produtos e estoque', 'Dashboard: products and stock'),
+      img('papele', 'papele_escala.webp', 'Painel: escala de folgas', 'Dashboard: staff days off'),
+    ],
   },
   {
     id: 'barbearia',
