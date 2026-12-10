@@ -91,7 +91,8 @@ export const en: Dictionary = {
     viewCert: 'View certificate',
   },
   contact: {
-    title: 'Contact',
+    headline: "Let's build something",
+    headlineAccent: 'together?',
     intro: "I'm available for Junior Front-End Developer roles and open to networking and connections in tech.",
     channels: 'Direct channels',
     copyEmail: 'Copy email',

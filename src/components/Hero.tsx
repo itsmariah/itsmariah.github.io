@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties, type Ref } from 'react';
 import { ArrowRight, Download, Mail } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { profile } from '../data/profile';
+import { useNameDock } from '../hooks/useNameDock';
 import { GitHubIcon, LinkedInIcon } from './Icons';
 import { HeroPortrait } from './hero/HeroPortrait';
 import { MagneticLink } from './hero/MagneticLink';
@@ -11,10 +12,10 @@ import { RotatingRole } from './hero/RotatingRole';
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties;
 
 /** Nome dividido em letras que sobem uma a uma (ver .hero-letter no CSS). */
-function SplitName({ name }: { name: string }) {
+function SplitName({ name, ref }: { name: string; ref?: Ref<HTMLSpanElement> }) {
   let letterIndex = 0;
   return (
-    <span className="hero-name" aria-hidden="true">
+    <span className="hero-name" aria-hidden="true" ref={ref}>
       {name.split(' ').map((word, w) => (
         <span key={w}>
           {w > 0 && ' '}
@@ -33,28 +34,31 @@ function SplitName({ name }: { name: string }) {
 
 export function Hero() {
   const { t } = useI18n();
+  // Ao rolar, o nome gigante encolhe até o lugar do logo na navbar (ver useNameDock)
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const nameRef = useRef<HTMLSpanElement>(null);
+  useNameDock(nameRef, titleRef);
 
   return (
     <header className="hero">
-      {/* Abertura de cena: faixas de cinema que se recolhem enquanto o nome entra (ver .letterbox no CSS) */}
-      <span className="letterbox letterbox-top" aria-hidden="true" />
-      <span className="letterbox letterbox-bottom" aria-hidden="true" />
+      <div className="container">
+        <p className="status-pill hero-in" style={stagger(0)}>
+          <span className="status-dot" aria-hidden="true"></span>
+          {t.hero.tag}
+        </p>
+
+        <h1 className="hero-title" ref={titleRef}>
+          {/* Versão para leitores de tela; a parte visual é animada e fica oculta para eles */}
+          <span className="visually-hidden">{profile.name} — {t.hero.role}</span>
+          <SplitName name={profile.name} ref={nameRef} />
+        </h1>
+      </div>
 
       <div className="container hero-grid">
         <div className="hero-text">
-          <p className="status-pill hero-in" style={stagger(0)}>
-            <span className="status-dot" aria-hidden="true"></span>
-            {t.hero.tag}
+          <p className="hero-role hero-in" style={stagger(3)}>
+            <RotatingRole roles={t.hero.roles} />
           </p>
-
-          <h1 className="hero-title">
-            {/* Versão para leitores de tela; a parte visual é animada e fica oculta para eles */}
-            <span className="visually-hidden">{profile.name} — {t.hero.role}</span>
-            <SplitName name={profile.name} />
-            <span className="hero-role hero-in" style={stagger(3)}>
-              <RotatingRole roles={t.hero.roles} />
-            </span>
-          </h1>
 
           <p className="hero-description hero-in" style={stagger(4)}>
             {t.hero.description}

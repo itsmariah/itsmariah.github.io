@@ -43,6 +43,8 @@ export function Footer() {
       <p className="container footer-tip">
         {before}<kbd className="kbd">{shortcutLabel}</kbd>{after}
       </p>
+      {/* Assinatura decorativa em tamanho gigante, cortada pela borda da página */}
+      <p className="footer-giant" aria-hidden="true"><span>itsmariah.</span></p>
     </footer>
   );
 }

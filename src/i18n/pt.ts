@@ -91,7 +91,8 @@ export const pt = {
     viewCert: 'Ver certificado',
   },
   contact: {
-    title: 'Contato',
+    headline: 'Vamos construir algo',
+    headlineAccent: 'juntos?',
     intro:
       'Estou disponível para vagas de Desenvolvedora Front-End Júnior e aberta a networking e conexões na área de tecnologia.',
     channels: 'Canais diretos',

@@ -9,8 +9,8 @@ import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from './Icons';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
-function CopyEmailButton() {
-  const { t } = useI18n();
+/** Copia o e-mail e fica `copied` por alguns segundos (para trocar o ícone/texto do botão). */
+function useCopyEmailFeedback() {
   const copyEmail = useCopyEmail();
   const [copied, setCopied] = useState(false);
 
@@ -20,15 +20,43 @@ function CopyEmailButton() {
     return () => clearTimeout(timer);
   }, [copied]);
 
+  return { copied, copy: () => copyEmail().then(setCopied) };
+}
+
+function CopyEmailButton() {
+  const { t } = useI18n();
+  const { copied, copy } = useCopyEmailFeedback();
+
   return (
     <button
       type="button"
       className={`icon-btn copy-btn${copied ? ' copied' : ''}`}
       title={copied ? t.contact.copied : t.contact.copyEmail}
       aria-label={copied ? t.contact.copied : t.contact.copyEmail}
-      onClick={() => copyEmail().then(setCopied)}
+      onClick={copy}
     >
       {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+    </button>
+  );
+}
+
+/** O e-mail em tamanho grande, como chamada principal do contato: clicar copia. */
+function BigEmail() {
+  const { t } = useI18n();
+  const { copied, copy } = useCopyEmailFeedback();
+
+  return (
+    <button
+      type="button"
+      className={`cta-email${copied ? ' copied' : ''}`}
+      onClick={copy}
+      aria-label={`${copied ? t.contact.copied : t.contact.copyEmail}: ${profile.email}`}
+    >
+      <span className="cta-email-address">{profile.email}</span>
+      <span className="cta-email-hint" aria-hidden="true">
+        {copied ? <Check size={16} /> : <Copy size={16} />}
+        {copied ? t.contact.copied : t.contact.copyEmail}
+      </span>
     </button>
   );
 }
@@ -152,15 +180,20 @@ export function Contact() {
 
   return (
     <section id="contato" className="section container">
+      {/* Chamada em tela cheia: título enorme e o e-mail grande, que copia ao clicar */}
+      <div className="contact-cta reveal" ref={reveal}>
+        <span className="section-num" aria-hidden="true">05</span>
+        <h2 className="contact-headline">
+          {t.contact.headline}{' '}
+          <span className="text-gradient">{t.contact.headlineAccent}</span>
+        </h2>
+        <p className="contact-cta-intro">{t.contact.intro}</p>
+        <BigEmail />
+      </div>
+
       <div className="contact-grid">
         <div className="contact-info reveal" ref={reveal}>
-          <h2 className="section-title">
-            <span className="section-num" aria-hidden="true">05</span>
-            {t.contact.title}
-          </h2>
-          <p className="section-intro">{t.contact.intro}</p>
-
-          <h3 className="tier-title contact-subtitle">{t.contact.channels}</h3>
+          <h3 className="tier-title">{t.contact.channels}</h3>
           <ul className="channels stagger">
             <Channel
               icon={<Mail size={20} />}

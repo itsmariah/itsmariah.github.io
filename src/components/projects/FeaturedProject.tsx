@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { m } from 'motion/react';
+import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
 import { useTilt } from '../../hooks/useTilt';
@@ -21,13 +21,19 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
   // Mouse sobre a capa: ela passa pelas imagens da galeria
   const [hovered, setHovered] = useState(false);
 
+  // Entrada ligada à rolagem: o card "se aproxima" (cresce e aparece) enquanto sobe pela tela,
+  // do momento em que o topo dele entra por baixo até chegar a 60% da altura da tela
+  const ref = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.6'] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.25, 1]);
+
   return (
     <m.article
+      ref={ref}
       className={`feature${reversed ? ' is-reversed' : ''}`}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      style={reduceMotion ? undefined : { scale, opacity }}
     >
       {/* O palco recebe o mouse e não gira; só a capa inclina */}
       <div

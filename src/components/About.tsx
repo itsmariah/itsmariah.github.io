@@ -6,6 +6,7 @@ import { certificates } from '../data/certificates';
 import { skillTiers } from '../data/skills';
 import { reveal } from '../hooks/reveal';
 import { Counter } from './Counter';
+import { ScrollRevealText } from './ScrollRevealText';
 
 const technologyCount = skillTiers.reduce((sum, tier) => sum + tier.skills.length, 0);
 
@@ -34,8 +35,9 @@ export function About() {
       </h2>
       <div className="about-grid">
         <div className="about-text reveal" ref={reveal}>
-          <p>{t.about.p1}</p>
-          <p>{t.about.p2}</p>
+          {/* Texto principal acende palavra por palavra com a rolagem */}
+          <ScrollRevealText className="about-lead" text={t.about.p1} />
+          <ScrollRevealText className="about-lead" text={t.about.p2} />
 
           <h3 className="tier-title about-subtitle">{t.about.softSkills}</h3>
           <ul className="soft-skills stagger">

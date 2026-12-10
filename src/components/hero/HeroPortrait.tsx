@@ -12,7 +12,7 @@ const BADGES = [
 ];
 
 // Largura exibida da foto em cada faixa de tela (ver .hero-portrait no CSS); igual ao preload do index.html
-const PHOTO_SIZES = '(max-width: 600px) 200px, (max-width: 960px) 300px, 360px';
+const PHOTO_SIZES = '(max-width: 600px) 200px, (max-width: 960px) 300px, 320px';
 const srcSet = (ext: 'avif' | 'webp') =>
   `/assets/images/foto_profissional-400.${ext} 400w, /assets/images/foto_profissional-720.${ext} 720w`;
 

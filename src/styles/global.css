@@ -233,47 +233,6 @@ ul { list-style: none; }
   background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, var(--vignette));
 }
 
-/* ══════════════════════════════════════
-   Letterbox (abertura do hero)
-   Faixas pretas de cinema que cobrem topo e base da tela e se recolhem junto com a
-   entrada do nome. Ficam por cima da navbar só durante a abertura; depois somem.
-══════════════════════════════════════ */
-.letterbox {
-  position: fixed;
-  left: 0;
-  right: 0;
-  z-index: 150;
-  height: 12vh;
-  background: #050507;
-  pointer-events: none;
-  animation: letterbox-open 0.9s var(--ease) 0.3s both;
-}
-
-.letterbox-top { top: 0; transform-origin: top; }
-.letterbox-bottom { bottom: 0; transform-origin: bottom; }
-
-/* No tema claro a faixa preta pesa demais: vira uma moldura da cor do fundo, com um fio na borda interna */
-[data-theme="light"] .letterbox {
-  height: 9vh;
-  background: var(--bg);
-}
-[data-theme="light"] .letterbox-top { border-bottom: 1px solid var(--border-strong); }
-[data-theme="light"] .letterbox-bottom { border-top: 1px solid var(--border-strong); }
-
-@keyframes letterbox-open {
-  from { transform: scaleY(1); }
-  to   { transform: scaleY(0); visibility: hidden; }
-}
-
-@media (max-width: 600px) {
-  .letterbox,
-  [data-theme="light"] .letterbox { height: 7vh; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .letterbox { display: none; }
-}
-
 /* Texto com o gradiente da marca. Fica parado de propósito: animar background-position
    obriga o navegador a repintar o texto a cada quadro, o que pesa em celulares mais simples. */
 .text-gradient {
@@ -512,7 +471,8 @@ ul { list-style: none; }
 .hero {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   min-height: min(100vh, 900px);
   padding: 120px 0 80px;
   overflow: hidden;
@@ -547,7 +507,7 @@ ul { list-style: none; }
   z-index: 1;
   display: grid;
   grid-template-columns: 1.3fr 1fr;
-  align-items: center;
+  align-items: start;
   gap: 64px;
 }
 
@@ -596,13 +556,24 @@ ul { list-style: none; }
   to   { transform: scale(2.6); opacity: 0; }
 }
 
+/* Nome em destaque no topo do hero. Fica acima da navbar (z-index) porque, ao rolar,
+   ele encolhe e "estaciona" no lugar do logo (ver useNameDock). */
 .hero-title {
-  margin: 24px 0 20px;
+  position: relative;
+  z-index: 101;
+  margin: 20px 0 clamp(28px, 4vw, 48px);
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-size: clamp(3rem, 7vw, 5.6rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+.hero-name {
+  display: block;
+  width: fit-content;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 /* Nome: cada letra sobe e perde o desfoque, uma depois da outra */
@@ -627,7 +598,8 @@ ul { list-style: none; }
 
 .hero-role {
   display: block;
-  margin-top: 12px;
+  margin-bottom: 16px;
+  font-family: var(--font-display);
   font-size: clamp(1.4rem, 3vw, 2.1rem);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -681,7 +653,8 @@ ul { list-style: none; }
 .hero-portrait {
   position: relative;
   justify-self: end;
-  width: min(100%, 360px);
+  width: min(100%, 320px);
+  margin-top: -24px;
   perspective: 1000px;
 }
 
@@ -947,6 +920,14 @@ ul { list-style: none; }
   gap: 18px;
   font-size: 1.08rem;
   color: var(--text-muted);
+}
+
+/* Parágrafos que acendem com a rolagem (ScrollRevealText): maiores e na cor cheia do texto,
+   para o contraste entre palavra apagada e acesa ficar evidente */
+.about-lead {
+  font-size: clamp(1.12rem, 1.6vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--text);
 }
 
 .facts {
@@ -1530,12 +1511,19 @@ ul { list-style: none; }
   margin-bottom: clamp(64px, 8vw, 96px);
 }
 
+/* Cada destaque é um card: fundo, borda e sombra próprios */
 .feature {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: clamp(28px, 5vw, 56px);
   align-items: center;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
+
 
 .feature.is-reversed .feature-media { order: 2; }
 
@@ -2032,6 +2020,78 @@ ul { list-style: none; }
 /* ══════════════════════════════════════
    Contato
 ══════════════════════════════════════ */
+/* Chamada do contato em (quase) tela cheia: título enorme e o e-mail como botão */
+.contact-cta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: min(80vh, 760px);
+  margin-bottom: clamp(48px, 7vw, 88px);
+}
+
+.contact-headline {
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.8rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.contact-cta-intro {
+  max-width: 560px;
+  margin-top: clamp(20px, 3vw, 32px);
+  font-size: 1.08rem;
+  color: var(--text-muted);
+}
+
+.cta-email {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-top: clamp(28px, 4vw, 48px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Sublinhado em gradiente que cresce da esquerda no hover/foco */
+.cta-email-address {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  background: var(--gradient-brand) no-repeat 0 100% / 0% 3px;
+  padding-bottom: 6px;
+  transition: background-size 0.5s var(--ease);
+}
+
+.cta-email:hover .cta-email-address,
+.cta-email:focus-visible .cta-email-address { background-size: 100% 3px; }
+
+.cta-email-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.4s var(--ease);
+}
+
+.cta-email:hover .cta-email-hint { color: var(--text); border-color: var(--accent-border); transform: translateX(4px); }
+.cta-email.copied .cta-email-hint { color: var(--success); border-color: var(--success); }
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
@@ -2039,7 +2099,6 @@ ul { list-style: none; }
   align-items: start;
 }
 
-.contact-subtitle { margin-top: 36px; }
 
 .channels {
   display: flex;
@@ -2171,7 +2230,8 @@ ul { list-style: none; }
 ══════════════════════════════════════ */
 .footer {
   margin-top: clamp(72px, 10vw, 120px);
-  padding: 28px 0 40px;
+  padding: 28px 0 0;
+  overflow: hidden;
   border-top: 1px solid var(--border);
   font-size: 0.87rem;
   color: var(--text-subtle);
@@ -2547,7 +2607,7 @@ main:focus { outline: none; }
 
   .hero { min-height: auto; padding-top: 104px; }
   .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-  .hero-portrait { justify-self: start; width: min(100%, 300px); order: -1; }
+  .hero-portrait { justify-self: start; width: min(100%, 300px); margin-top: 0; order: -1; }
   .hero-portrait img { aspect-ratio: 1; }
   .hero-location { left: auto; right: -12px; bottom: 16px; }
   .scroll-hint { display: none; }
@@ -2593,4 +2653,50 @@ main:focus { outline: none; }
   .gallery-footer { flex-direction: column; align-items: flex-start; padding: 12px 20px; }
   .modal-body { padding: 22px 20px 28px; }
   .gallery-nav { width: 36px; height: 36px; }
+}
+
+/* ══════════════════════════════════════
+   Nome gigante no fim do footer, cortado pela borda de baixo da tela.
+   Sobe enquanto o footer entra na tela (scroll-driven, onde o navegador suporta).
+══════════════════════════════════════ */
+.footer-giant {
+  margin-top: clamp(28px, 5vw, 56px);
+  /* Corta a base das letras: o nome "afunda" na borda da página */
+  margin-bottom: -0.2em;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 11vw, 10rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.footer-giant span {
+  display: inline-block;
+  background: linear-gradient(180deg, var(--text) 10%, transparent 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.16;
+}
+
+@supports (animation-timeline: view()) {
+  .footer-giant span {
+    animation: giant-rise linear both;
+    animation-timeline: view();
+    /* Termina antes de 100%: a base cortada pela borda nunca entra na tela */
+    animation-range: entry 0% entry 65%;
+  }
+}
+
+@keyframes giant-rise {
+  from { transform: translateY(45%); opacity: 0; }
+  to   { transform: none; opacity: 0.16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-giant span { animation: none; }
 }
