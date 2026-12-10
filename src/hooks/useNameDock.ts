@@ -75,7 +75,15 @@ export function useNameDock(nameRef: RefObject<HTMLElement | null>, anchorRef: R
       requestAnimationFrame(update);
     };
 
-    update();
+    if (window.scrollY > 0) {
+      // Página aberta já rolada: posiciona antes da primeira pintura para o nome não "pular"
+      update();
+    } else {
+      // No topo o nome já está no lugar e o logo fica escondido: dá para medir no próximo frame,
+      // sem forçar o layout da página inteira dentro do commit do React
+      logo.style.opacity = '0';
+      schedule();
+    }
     // A fonte do nome pode chegar depois da primeira medida
     document.fonts?.ready.then(schedule, () => {});
     window.addEventListener('scroll', schedule, { passive: true });

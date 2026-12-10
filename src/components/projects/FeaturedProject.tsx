@@ -21,8 +21,9 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
   // Mouse sobre a capa: ela passa pelas imagens da galeria
   const [hovered, setHovered] = useState(false);
 
-  // Entrada ligada à rolagem: o card "se aproxima" (cresce e aparece) enquanto sobe pela tela,
-  // do momento em que o topo dele entra por baixo até chegar a 60% da altura da tela
+  // Entrada ligada à rolagem: o card "se aproxima" (cresce) enquanto sobe pela tela, do momento
+  // em que o topo dele entra por baixo até chegar a 60% da altura da tela. Só a capa esmaece:
+  // o texto fica sempre opaco para manter o contraste em qualquer ponto do trajeto
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.6'] });
@@ -33,11 +34,12 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
     <m.article
       ref={ref}
       className={`feature spotlight${reversed ? ' is-reversed' : ''}`}
-      style={reduceMotion ? undefined : { scale, opacity }}
+      style={reduceMotion ? undefined : { scale }}
     >
       {/* O palco recebe o mouse e não gira; só a capa inclina */}
-      <div
+      <m.div
         className="feature-media"
+        style={reduceMotion ? undefined : { opacity }}
         onPointerMove={handlers.onPointerMove}
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
         onPointerLeave={() => {
@@ -54,7 +56,7 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
         >
           <ProjectCover project={project} playing={hovered} />
         </m.button>
-      </div>
+      </m.div>
 
       <div className="feature-body">
         <ProjectBadges project={project} showFeatured />

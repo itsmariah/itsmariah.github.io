@@ -57,11 +57,13 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
             className="icon-btn palette-trigger"
             type="button"
             onClick={onOpenPalette}
-            aria-label={`${t.nav.commandPalette} (${shortcutLabel})`}
             aria-haspopup="dialog"
+            aria-keyshortcuts={shortcutLabel === '⌘K' ? 'Meta+K' : 'Control+K'}
           >
             <Search size={16} aria-hidden="true" />
-            <kbd className="kbd" aria-hidden="true">{shortcutLabel}</kbd>
+            {/* O nome acessível inclui o atalho visível (WCAG 2.5.3: rótulo contém o texto visível) */}
+            <span className="visually-hidden">{t.nav.commandPalette} </span>
+            <kbd className="kbd">{shortcutLabel}</kbd>
           </button>
 
           <button className="icon-btn" type="button" onClick={(e) => toggle(e.currentTarget)} aria-label={t.nav.themeToggle}>
