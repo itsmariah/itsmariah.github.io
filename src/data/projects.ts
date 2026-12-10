@@ -2,7 +2,12 @@ import { Bird, CakeSlice, CalendarDays, PencilRuler, Rocket, Scissors, Wallet, t
 import type { Localized } from '../i18n/I18nProvider';
 
 export interface ProjectImage {
+  /** Versão grande (1600 px), usada na galeria */
   src: string;
+  /** Versões de 480, 960 e 1600 px para o srcset (só nos WebP, gerados por scripts/project-variants.py) */
+  srcSet?: string;
+  /** Versão de 480 px, para as miniaturas */
+  thumb?: string;
   caption: Localized;
 }
 
@@ -59,10 +64,17 @@ export interface Project {
   images: ProjectImage[];
 }
 
-const img = (project: string, file: string, pt: string, en: string): ProjectImage => ({
-  src: `/assets/images/projects/${project}/${file}`,
-  caption: { pt, en },
-});
+const img = (project: string, file: string, pt: string, en: string): ProjectImage => {
+  const src = `/assets/images/projects/${project}/${file}`;
+  if (!file.endsWith('.webp')) return { src, caption: { pt, en } };
+  const base = src.slice(0, -'.webp'.length);
+  return {
+    src,
+    srcSet: `${base}-480.webp 480w, ${base}-960.webp 960w, ${src} 1600w`,
+    thumb: `${base}-480.webp`,
+    caption: { pt, en },
+  };
+};
 
 // A ordem deste array é a ordem de exibição (destaques primeiro, depois os demais)
 export const projects: Project[] = [

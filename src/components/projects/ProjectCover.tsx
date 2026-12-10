@@ -41,12 +41,19 @@ export function EmptyCover({ project }: { project: Project }) {
 
 const PREVIEW_INTERVAL_MS = 1300;
 
+interface ProjectCoverProps {
+  project: Project;
+  playing?: boolean;
+  /** Largura da capa na tela, para o navegador escolher a versão da imagem no srcset */
+  sizes: string;
+}
+
 /**
  * Capa do projeto. Com `playing` (mouse sobre o card), passa pelas outras imagens da galeria
  * como uma prévia. Elas só são baixadas no primeiro hover e ficam empilhadas sobre a capa,
  * então uma imagem ainda carregando nunca deixa a moldura vazia.
  */
-export function ProjectCover({ project, playing = false }: { project: Project; playing?: boolean }) {
+export function ProjectCover({ project, playing = false, sizes }: ProjectCoverProps) {
   const { l } = useI18n();
   const reduceMotion = useReducedMotion();
   const [cover, ...rest] = project.images;
@@ -70,6 +77,8 @@ export function ProjectCover({ project, playing = false }: { project: Project; p
         <Frame project={project}>
           <img
             src={cover.src}
+            srcSet={cover.srcSet}
+            sizes={sizes}
             alt={`${project.name} — ${l(cover.caption)}`}
             loading="lazy"
             decoding="async"
@@ -79,6 +88,8 @@ export function ProjectCover({ project, playing = false }: { project: Project; p
               key={image.src}
               className={`cover-preview${index === i + 1 ? ' is-active' : ''}`}
               src={image.src}
+              srcSet={image.srcSet}
+              sizes={sizes}
               alt=""
               decoding="async"
             />

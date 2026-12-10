@@ -318,6 +318,8 @@ ul { list-style: none; }
 .navbar {
   position: fixed;
   inset: 0 0 auto;
+  /* Com uma camada aberta, o html troca a faixa da rolagem por padding (ver useModal) */
+  right: var(--scrollbar-gap, 0px);
   z-index: 100;
   transition: padding 0.45s var(--ease);
 }
@@ -2283,7 +2285,7 @@ main:focus { outline: none; }
 
 .back-to-top {
   position: fixed;
-  right: 24px;
+  right: calc(24px + var(--scrollbar-gap, 0px));
   bottom: 24px;
   z-index: 99;
   display: grid;

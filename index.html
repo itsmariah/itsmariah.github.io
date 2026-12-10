@@ -80,6 +80,15 @@
     imagesizes="(max-width: 600px) 200px, (max-width: 960px) 300px, 320px"
     fetchpriority="high"
   />
+  <!-- Fonte do nome no hero (só o subconjunto latino): sem isso ela só começa a baixar depois do CSS,
+       e o nome aparece primeiro na fonte do sistema e depois troca. O Vite troca o caminho pelo arquivo com hash. -->
+  <link
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href="./node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"
+    crossorigin
+  />
 </head>
 <body>
   <div id="root"></div>

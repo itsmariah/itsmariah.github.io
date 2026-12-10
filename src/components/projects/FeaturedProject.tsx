@@ -54,7 +54,7 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
           onClick={onOpen}
           aria-label={`${t.projects.viewDetails}: ${project.name}`}
         >
-          <ProjectCover project={project} playing={hovered} />
+          <ProjectCover project={project} playing={hovered} sizes="(max-width: 960px) calc(100vw - 40px), 600px" />
         </m.button>
       </m.div>
 

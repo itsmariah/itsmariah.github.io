@@ -42,6 +42,8 @@ export function Gallery({ project }: { project: Project }) {
             <m.img
               key={image.src}
               src={image.src}
+              srcSet={image.srcSet}
+              sizes="(max-width: 960px) 100vw, 900px"
               alt={`${project.name} — ${l(image.caption)}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -78,7 +80,7 @@ export function Gallery({ project }: { project: Project }) {
                   aria-current={i === index ? 'true' : undefined}
                   onClick={() => setIndex(i)}
                 >
-                  <img src={img.src} alt="" loading="lazy" decoding="async" />
+                  <img src={img.thumb ?? img.src} alt="" loading="lazy" decoding="async" />
                 </button>
               </li>
             ))}

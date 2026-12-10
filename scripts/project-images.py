@@ -3,7 +3,7 @@
 Também tira o selo de desenvolvimento do Next.js (o "N" no canto inferior
 esquerdo), copiando por cima dele o trecho de fundo logo ao lado.
 
-Uso, na raiz do projeto:
+Uso, na raiz do projeto (depois, gere as versões menores com o project-variants.py):
     python scripts/project-images.py
 """
 from pathlib import Path

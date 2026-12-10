@@ -32,7 +32,11 @@ export function ProjectCard({ project, onOpen, ref }: ProjectCardProps) {
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
-      <ProjectCover project={project} playing={hovered} />
+      <ProjectCover
+        project={project}
+        playing={hovered}
+        sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 360px"
+      />
 
       <div className="project-card-body">
         <ProjectBadges project={project} showCaseStudy />
