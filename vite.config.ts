@@ -35,7 +35,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // 404.html: o GitHub Pages serve essa página para qualquer caminho inexistente
-      input: { main: 'index.html', notFound: '404.html' },
+      // admin/index.html: painel privado da Learning Journey (/admin/, noindex; ver docs/learning-journey.md)
+      input: { main: 'index.html', notFound: '404.html', admin: 'admin/index.html' },
     },
   },
   test: {

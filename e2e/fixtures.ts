@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { mockPublicSupabase } from './supabaseMock';
 
 /** O que o GoatCounter teria recebido: o count.js de verdade é trocado por este, que só anota */
 const GOATCOUNTER_STUB = `
@@ -20,7 +21,8 @@ export interface Hit {
 /**
  * `test` sem rede de terceiros:
  * - a API do GitHub é simulada (os cards buscam a data do último push de cada repositório);
- * - o script do GoatCounter é trocado por um que só anota, para o CI não gerar visitas.
+ * - o script do GoatCounter é trocado por um que só anota, para o CI não gerar visitas;
+ * - o Supabase da Learning Journey é simulado (e2e/supabaseMock.ts).
  */
 export const test = base.extend<{ thirdParty: void }>({
   thirdParty: [
@@ -32,6 +34,7 @@ export const test = base.extend<{ thirdParty: void }>({
         route.fulfill({ contentType: 'text/javascript', body: GOATCOUNTER_STUB }),
       );
       await page.route('**/*.goatcounter.com/**', (route) => route.abort());
+      await mockPublicSupabase(page);
       await use();
     },
     { auto: true },

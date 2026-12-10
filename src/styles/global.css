@@ -2064,6 +2064,34 @@ ul { list-style: none; }
 .cert-meta { font-size: 0.8rem; color: var(--text-subtle); }
 
 /* ══════════════════════════════════════
+   Learning Journey: só o esqueleto de carregamento fica aqui (aparece antes do CSS da seção,
+   que chega junto com o conteúdo — ver src/components/learning/learning.css)
+══════════════════════════════════════ */
+.lj-skeleton { display: grid; gap: 20px; min-height: 520px; }
+
+.lj-skeleton-line,
+.lj-skeleton-block {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface-2) 30%, var(--surface-hover) 50%, var(--surface-2) 70%) 0 0 / 300% 100%;
+  animation: lj-shimmer 1.6s ease-in-out infinite;
+}
+
+.lj-skeleton-line { height: 22px; }
+.lj-skeleton-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.lj-skeleton-stats .lj-skeleton-block { height: 76px; }
+.lj-skeleton-calendar { height: 130px; }
+.lj-skeleton-recap { height: 220px; border-radius: var(--radius-lg); }
+
+@keyframes lj-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (max-width: 600px) {
+  .lj-skeleton-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ══════════════════════════════════════
    Contato
 ══════════════════════════════════════ */
 /* Chamada do contato em (quase) tela cheia: título enorme e o e-mail como botão */

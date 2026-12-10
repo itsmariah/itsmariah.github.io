@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
-  Copy, CornerDownLeft, FileDown, FolderOpen, House, Languages, Layers, Mail, Route, Search, SunMoon, User,
+  CalendarCheck, Copy, CornerDownLeft, FileDown, FolderOpen, House, Languages, Layers, Mail, Route, Search, SunMoon, User,
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { format, useI18n } from '../i18n/I18nProvider';
@@ -31,6 +31,7 @@ const SECTION_META: Record<SectionId, { icon: ReactNode; keywords: string }> = {
   skills: { icon: <Layers size={17} />, keywords: 'skills tecnologias stack' },
   projetos: { icon: <FolderOpen size={17} />, keywords: 'projects projetos portfolio' },
   curriculo: { icon: <Route size={17} />, keywords: 'resume curriculo trajetoria experiencia formacao certificados' },
+  aprendizado: { icon: <CalendarCheck size={17} />, keywords: 'learning journey estudos aprendizado atividade retrospectiva recap' },
   contato: { icon: <Mail size={17} />, keywords: 'contact contato email mensagem' },
 };
 

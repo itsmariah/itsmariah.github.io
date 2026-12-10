@@ -32,6 +32,11 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 - "Atualizado há 2 dias": último push de cada repositório, lido da API do GitHub, com cache
 - Seção "do problema ao resultado" contando a história de cada projeto
 
+**Learning Journey**
+- Calendário de estudos no estilo das contribuições do GitHub (últimos 12 meses, por intensidade), com detalhes de cada dia, sequência e distribuição por categoria. É um registro manual, separado das contribuições reais do GitHub
+- Retrospectivas mensais escritas à mão, com a mais recente em destaque e o histórico abaixo
+- Painel privado em `/admin/` para registrar atividades e escrever, publicar e despublicar retrospectivas, com dados no Supabase (Postgres + Row Level Security). Decisões em [docs/learning-journey.md](docs/learning-journey.md), configuração em [docs/supabase-setup.md](docs/supabase-setup.md)
+
 **Detalhes**
 - Português e inglês, abrindo no idioma do navegador
 - Imagem de compartilhamento própria para LinkedIn e WhatsApp, e página 404 no mesmo estilo
@@ -46,7 +51,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 <sub>Medido com o Lighthouse 12 sobre o build de produção (mobile: mediana de 3 execuções, com CPU e rede simuladas). LCP de 0,6 s no desktop e CLS 0 nos dois.</sub>
 
-- **53 testes** com Vitest e Testing Library: lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
+- **137 testes** com Vitest e Testing Library, incluindo as permissões do banco da Learning Journey testadas num Postgres em memória (PGlite): lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
 - **Métricas sem cookies** com GoatCounter: visitas, origem e páginas mais vistas, contando o resumo e o estudo de caso de cada projeto como páginas e, como eventos, o download do currículo, o formulário de contato, o e-mail copiado e os cliques nos projetos, certificados e redes (`src/utils/analytics.ts`)
 - **Testes de ponta a ponta** com Playwright no build de produção, em desktop e celular: card → resumo → estudo de caso → voltar, página própria do estudo de caso, tema e idioma, e checagem de acessibilidade com axe (WCAG 2.1 AA) na página, no resumo e no estudo de caso
 - **CI no GitHub Actions:** checagem de tipos, testes e testes de ponta a ponta em todo push e pull request. O deploy na main só acontece se tudo passar
@@ -66,7 +71,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 ## Stack
 
-React 19 · TypeScript 7 · Vite 8 · Motion · Vitest · Testing Library · Playwright · axe · Lucide · Simple Icons · Fontsource · GitHub Actions · GitHub Pages
+React 19 · TypeScript 7 · Vite 8 · Motion · Supabase · Vitest · Testing Library · Playwright · axe · Lucide · Simple Icons · Fontsource · GitHub Actions · GitHub Pages
 
 ## Rodando localmente
 
@@ -88,15 +93,20 @@ npm run preview    # serve o build localmente
 src/
 ├── components/      # seções da página, paleta de comandos, toast, 404
 │   ├── hero/        # nome animado, cargo alternando, foto 3D, botão magnético
+│   ├── learning/    # Learning Journey: calendário de atividade e retrospectivas
 │   └── projects/    # destaques, cards, modal, prévia, atividade do GitHub
+├── admin/           # painel privado /admin/ (login, atividades, retrospectivas)
 ├── data/            # conteúdo: projetos, tecnologias, trajetória, certificados
+├── learning/        # dados da Learning Journey: Supabase, validação, cálculos do calendário
 ├── hooks/           # tema, rota dos projetos, tilt, spotlight, área de transferência…
 ├── i18n/            # dicionários PT/EN e provider
 ├── utils/           # funções puras (busca, datas relativas, sequência de teclas)
 ├── effects/         # confete em canvas
 ├── styles/          # design tokens e estilos globais
 └── test/            # setup dos testes
-e2e/                 # testes de ponta a ponta (Playwright + axe)
+e2e/                 # testes de ponta a ponta (Playwright + axe), com o Supabase simulado
+supabase/migrations/ # tabelas, permissões e RLS da Learning Journey
+docs/                # decisões e passo a passo do Supabase
 scripts/             # geração da imagem de compartilhamento e das variantes da foto
 ```
 

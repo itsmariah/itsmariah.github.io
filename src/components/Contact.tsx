@@ -188,7 +188,7 @@ export function Contact() {
     <section id="contato" className="section container">
       {/* Chamada em tela cheia: título enorme e o e-mail grande, que copia ao clicar */}
       <div className="contact-cta reveal" ref={reveal}>
-        <span className="section-num" aria-hidden="true">05</span>
+        <span className="section-num" aria-hidden="true">06</span>
         <h2 className="contact-headline">
           {t.contact.headline}{' '}
           <span className="text-gradient">{t.contact.headlineAccent}</span>

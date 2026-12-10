@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SUPABASE_KEY, SUPABASE_URL } from './e2e/supabaseMock';
 
 const PORT = 4173;
 
@@ -26,6 +27,8 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
+    // O build de teste fala com um Supabase de mentira (respondido em e2e/supabaseMock.ts)
+    env: { VITE_SUPABASE_URL: SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY: SUPABASE_KEY },
     timeout: 120_000,
   },
 });

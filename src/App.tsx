@@ -7,6 +7,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { KonamiEasterEgg } from './components/KonamiEasterEgg';
+import { LearningJourney } from './components/learning/LearningJourney';
 import { Navbar } from './components/Navbar';
 import { ProjectFilterProvider } from './components/projects/ProjectFilter';
 import { Projects } from './components/projects/Projects';
@@ -42,6 +43,7 @@ export function App() {
           <Skills />
           <Projects />
           <Resume />
+          <LearningJourney />
           <Contact />
         </main>
         <Footer />
