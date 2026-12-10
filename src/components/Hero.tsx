@@ -33,7 +33,7 @@ function SplitName({ name, ref }: { name: string; ref?: Ref<HTMLSpanElement> }) 
 }
 
 export function Hero() {
-  const { t } = useI18n();
+  const { t, l } = useI18n();
   // Ao rolar, o nome gigante encolhe até o lugar do logo na navbar (ver useNameDock)
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
@@ -69,7 +69,7 @@ export function Hero() {
               {t.hero.viewProjects}
               <ArrowRight size={18} aria-hidden="true" />
             </MagneticLink>
-            <MagneticLink href={profile.cvUrl} className="btn btn-secondary" download>
+            <MagneticLink href={l(profile.cvUrl)} className="btn btn-secondary" download>
               <Download size={18} aria-hidden="true" />
               {t.hero.downloadCv}
             </MagneticLink>

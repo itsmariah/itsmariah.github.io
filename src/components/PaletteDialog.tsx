@@ -65,7 +65,7 @@ export function PaletteDialog({ onClose }: { onClose: () => void }) {
       id: 'cv', group: 'actions', label: p.downloadCv, icon: <FileDown size={17} />, keywords: 'cv curriculo resume download baixar pdf',
       run: () => {
         const link = document.createElement('a');
-        link.href = profile.cvUrl;
+        link.href = profile.cvUrl[lang];
         link.download = '';
         link.click();
       },

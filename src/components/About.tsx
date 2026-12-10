@@ -1,4 +1,4 @@
-import { GraduationCap, Hammer, MapPin, Target, type LucideIcon } from 'lucide-react';
+import { ArrowDownRight, GraduationCap, Hammer, MapPin, Target, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { softSkills } from '../data/resume';
 import { projects } from '../data/projects';
@@ -21,10 +21,11 @@ export function About() {
     { icon: Hammer, label: f.now, value: f.nowValue },
   ];
 
+  // Cada número leva à seção que ele resume
   const stats = [
-    { value: projects.length, label: t.about.stats.projects },
-    { value: certificates.length, label: t.about.stats.certificates },
-    { value: technologyCount, label: t.about.stats.technologies },
+    { value: projects.length, label: t.about.stats.projects, href: '#projetos' },
+    { value: certificates.length, label: t.about.stats.certificates, href: '#certificados' },
+    { value: technologyCount, label: t.about.stats.technologies, href: '#skills' },
   ];
 
   return (
@@ -64,13 +65,16 @@ export function About() {
           </ul>
 
           <ul className="stats stagger reveal" ref={reveal}>
-            {stats.map(({ value, label }) => (
-              <li className="stat spotlight" key={label}>
-                <span className="stat-value text-gradient">
-                  <Counter value={value} />
-                  <span className="visually-hidden">{value}</span>
-                </span>
-                <span className="stat-label">{label}</span>
+            {stats.map(({ value, label, href }) => (
+              <li key={href}>
+                <a className="stat spotlight" href={href}>
+                  <span className="stat-value text-gradient">
+                    <Counter value={value} />
+                    <span className="visually-hidden">{value}</span>
+                  </span>
+                  <span className="stat-label">{label}</span>
+                  <ArrowDownRight className="stat-arrow" size={16} aria-hidden="true" />
+                </a>
               </li>
             ))}
           </ul>

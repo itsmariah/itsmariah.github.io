@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { projects } from './projects';
 import { skillTiers } from './skills';
 import { certificates } from './certificates';
+import { profile } from './profile';
 
 // Arquivos que existem em public/ (só os nomes: nada é importado de fato)
 const publicFiles = new Set(
@@ -48,6 +49,12 @@ describe('projetos', () => {
     for (const p of projects) {
       for (const tag of p.tags) expect(skillTags.has(tag), `${p.name}: ${tag}`).toBe(true);
     }
+  });
+});
+
+describe('currículo', () => {
+  it('existe um PDF para cada idioma em public/', () => {
+    for (const file of Object.values(profile.cvUrl)) expect(publicFiles.has(file), file).toBe(true);
   });
 });
 

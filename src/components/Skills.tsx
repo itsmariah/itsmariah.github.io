@@ -103,8 +103,11 @@ export function Skills() {
           <div className="skill-tier reveal" ref={reveal} key={tier.id}>
             <h3 className="tier-title">{t.skills.tiers[tier.id]}</h3>
             <ul className="skill-grid stagger">
-              {tier.skills.map((skill) => (
-                <li key={skill.name} style={brandStyle(skill)}><SkillChip skill={skill} /></li>
+              {tier.skills.map((skill, i) => (
+                // --chip-i: posição na lista, para a onda de cor no celular acender um chip depois do outro
+                <li key={skill.name} style={{ ...brandStyle(skill), '--chip-i': i } as CSSProperties}>
+                  <SkillChip skill={skill} />
+                </li>
               ))}
             </ul>
           </div>
