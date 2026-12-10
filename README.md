@@ -13,7 +13,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 </div>
 
-> **English:** Personal portfolio built from scratch with React 19, TypeScript and Vite. Highlights: light/dark themes with an animated View Transition, a ⌘K command palette, shareable project links, live GitHub activity, PT/EN with browser-language detection, 37 automated tests, and Lighthouse 99 (desktop) / 92 (mobile) for performance with 100 in accessibility, best practices and SEO.
+> **English:** Personal portfolio built from scratch with React 19, TypeScript and Vite. Highlights: light/dark themes with an animated View Transition, a ⌘K command palette, shareable project links, live GitHub activity, PT/EN with browser-language detection, 45 unit tests plus end-to-end tests with Playwright and axe on desktop and mobile, and Lighthouse 99 (desktop) / 92 (mobile) for performance with 100 in accessibility, best practices and SEO.
 
 ---
 
@@ -46,8 +46,9 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 <sub>Medido com o Lighthouse 12 sobre o build de produção (mobile: mediana de 3 execuções, com CPU e rede simuladas). LCP de 0,6 s no desktop e CLS 0 nos dois.</sub>
 
-- **37 testes** com Vitest e Testing Library: lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
-- **CI no GitHub Actions:** checagem de tipos e testes em todo push e pull request. O deploy na main só acontece se os dois passarem
+- **45 testes** com Vitest e Testing Library: lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
+- **Testes de ponta a ponta** com Playwright no build de produção, em desktop e celular: card → resumo → estudo de caso → voltar, página própria do estudo de caso, tema e idioma, e checagem de acessibilidade com axe (WCAG 2.1 AA) na página, no resumo e no estudo de caso
+- **CI no GitHub Actions:** checagem de tipos, testes e testes de ponta a ponta em todo push e pull request. O deploy na main só acontece se tudo passar
 - **TypeScript estrito**, com `noUnusedLocals` e `noUnusedParameters`
 
 ## Decisões técnicas
@@ -64,7 +65,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 ## Stack
 
-React 19 · TypeScript 7 · Vite 8 · Motion · Vitest · Testing Library · Lucide · Simple Icons · Fontsource · GitHub Actions · GitHub Pages
+React 19 · TypeScript 7 · Vite 8 · Motion · Vitest · Testing Library · Playwright · axe · Lucide · Simple Icons · Fontsource · GitHub Actions · GitHub Pages
 
 ## Rodando localmente
 
@@ -74,6 +75,7 @@ Precisa do Node.js 24.
 npm ci
 npm run dev        # servidor de desenvolvimento
 npm test           # testes (npm run test:watch para modo observação)
+npm run test:e2e   # ponta a ponta com Playwright (faz o build; antes, rode npx playwright install chromium)
 npm run typecheck  # checagem de tipos
 npm run build      # build de produção em dist/
 npm run preview    # serve o build localmente
@@ -93,6 +95,7 @@ src/
 ├── effects/         # confete em canvas
 ├── styles/          # design tokens e estilos globais
 └── test/            # setup dos testes
+e2e/                 # testes de ponta a ponta (Playwright + axe)
 scripts/             # geração da imagem de compartilhamento e das variantes da foto
 ```
 

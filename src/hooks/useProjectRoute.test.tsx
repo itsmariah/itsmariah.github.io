@@ -76,6 +76,20 @@ describe('useProjectRoute', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it('chegando pelo link do resumo, estudo → resumo → estudo → fechar fecha tudo', async () => {
+    window.history.replaceState(null, '', '/#projeto/geldtrack');
+    const { result } = renderHook(() => useProjectRoute(IDS));
+
+    act(() => result.current.openCase('geldtrack'));
+    act(() => result.current.backToSummary());
+    expect(result.current.view).toBe('summary');
+    act(() => result.current.openCase('geldtrack'));
+
+    act(() => result.current.close());
+    await waitFor(() => expect(result.current.openId).toBeNull());
+    expect(window.location.hash).toBe('');
+  });
+
   it('chegando pelo link do estudo de caso, voltar troca para o resumo no lugar', () => {
     window.history.replaceState(null, '', '/#projeto/geldtrack/estudo');
     const { result } = renderHook(() => useProjectRoute(IDS));

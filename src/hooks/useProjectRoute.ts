@@ -48,10 +48,23 @@ export function useProjectRoute(validIds: ReadonlySet<string>) {
   const depthRef = useRef(0);
   // Projeto cujo resumo está logo abaixo do estudo de caso no histórico
   const summaryBelowRef = useRef<string | null>(null);
+  // "Fechar tudo" em andamento: o history.go dele ainda não terminou
+  const closingRef = useRef(false);
 
   // Voltar/avançar no navegador ou editar o hash à mão
   useEffect(() => {
     const sync = () => {
+      if (closingRef.current) {
+        closingRef.current = false;
+        // Quem chegou por um link de projeto e navegou entre as camadas volta até a entrada
+        // do próprio link, que ainda tem o hash: tira o hash no lugar, como no fechar sem histórico
+        if (routeFromHash()) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          depthRef.current = 0;
+          setRoute(null);
+          return;
+        }
+      }
       const next = read();
       if (!next) depthRef.current = 0;
       else if (next.view === 'summary') depthRef.current = Math.min(depthRef.current, 1);
@@ -106,6 +119,7 @@ export function useProjectRoute(validIds: ReadonlySet<string>) {
     depthRef.current = 0;
     if (depth > 0) {
       // O popstate resultante limpa a rota
+      closingRef.current = true;
       history.go(-depth);
     } else {
       // Chegou por um link compartilhado: só tira o hash, sem sair do site
