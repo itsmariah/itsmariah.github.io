@@ -6,6 +6,7 @@ import { profile } from '../data/profile';
 import { reveal } from '../hooks/reveal';
 import { useCopyEmail } from '../hooks/useClipboard';
 import { useMagnetic } from '../hooks/useMagnetic';
+import { trackEvent } from '../utils/analytics';
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from './Icons';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -133,6 +134,7 @@ function ContactForm() {
       if (!res.ok) throw new Error('server');
       form.reset();
       setStatus('success');
+      trackEvent('contato-enviado', 'Formulário de contato enviado');
     } catch {
       setStatus('error');
     }

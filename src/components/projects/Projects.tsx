@@ -5,6 +5,7 @@ import { format, useI18n } from '../../i18n/I18nProvider';
 import { projects } from '../../data/projects';
 import { reveal } from '../../hooks/reveal';
 import { useProjectRoute } from '../../hooks/useProjectRoute';
+import { casePath, summaryPath, trackPageview } from '../../utils/analytics';
 import { prefetchWhenIdle } from '../../utils/prefetch';
 import { FeaturedProject } from './FeaturedProject';
 import type { OriginRect } from './CaseStudy';
@@ -37,6 +38,14 @@ export function Projects() {
   // Caixa do resumo de onde o estudo de caso saiu (a página se expande a partir dela e volta para ela).
   // Guarda também o id: aberto por outro caminho (link direto, "próximo"), não há de onde expandir
   const [origin, setOrigin] = useState<{ id: string; rect: OriginRect } | null>(null);
+
+  // Métricas: o resumo e o estudo de caso contam como páginas (só existem no hash)
+  const openName = openProject?.name;
+  useEffect(() => {
+    if (!openId || !openName) return;
+    if (showCase) trackPageview(casePath(openId), `${openName} — Estudo de caso`);
+    else trackPageview(summaryPath(openId), `${openName} — Resumo`);
+  }, [openId, openName, showCase]);
 
   useEffect(() => prefetchWhenIdle(loadModal), []);
   useEffect(() => prefetchWhenIdle(loadCaseStudy), []);

@@ -9,6 +9,7 @@ import { SECTIONS, sectionLabel, type SectionId } from '../data/sections';
 import { useCopyEmail } from '../hooks/useClipboard';
 import { useModal } from '../hooks/useModal';
 import { useTheme } from '../hooks/useTheme';
+import { trackEvent } from '../utils/analytics';
 import { matchesQuery } from '../utils/search';
 import { GitHubIcon, LinkedInIcon } from './Icons';
 
@@ -65,13 +66,14 @@ export function PaletteDialog({ onClose }: { onClose: () => void }) {
       id: 'cv', group: 'actions', label: p.downloadCv, icon: <FileDown size={17} />, keywords: 'cv curriculo resume download baixar pdf',
       run: () => {
         const link = document.createElement('a');
+        trackEvent(`cv-download-${lang}`, `Currículo baixado (${lang.toUpperCase()})`);
         link.href = profile.cvUrl[lang];
         link.download = '';
         link.click();
       },
     },
-    { id: 'github', group: 'links', label: 'GitHub', icon: <GitHubIcon size={17} />, keywords: 'github codigo code repositorios', run: () => window.open(profile.links.github, '_blank', 'noopener') },
-    { id: 'linkedin', group: 'links', label: 'LinkedIn', icon: <LinkedInIcon size={17} />, keywords: 'linkedin perfil profile', run: () => window.open(profile.links.linkedin, '_blank', 'noopener') },
+    { id: 'github', group: 'links', label: 'GitHub', icon: <GitHubIcon size={17} />, keywords: 'github codigo code repositorios', run: () => { trackEvent('social-github', 'GitHub'); window.open(profile.links.github, '_blank', 'noopener'); } },
+    { id: 'linkedin', group: 'links', label: 'LinkedIn', icon: <LinkedInIcon size={17} />, keywords: 'linkedin perfil profile', run: () => { trackEvent('social-linkedin', 'LinkedIn'); window.open(profile.links.linkedin, '_blank', 'noopener'); } },
   ];
 
   // Busca sem diferenciar maiúsculas e acentos, em qualquer ordem
