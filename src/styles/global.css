@@ -2566,16 +2566,31 @@ main:focus { outline: none; }
   --spot-y: var(--my, 50%);
   border-color: transparent;
   background:
-    radial-gradient(360px circle at var(--spot-x) var(--spot-y),
-      color-mix(in srgb, var(--spot-color) calc(var(--spot-a) * 10%), transparent), transparent 60%) padding-box,
+    radial-gradient(var(--spot-size, 360px) circle at var(--spot-x) var(--spot-y),
+      color-mix(in srgb, var(--spot-color) calc(var(--spot-a) * var(--spot-glow, 10%)), transparent), transparent 60%) padding-box,
     linear-gradient(var(--spot-surface, var(--surface)), var(--spot-surface, var(--surface))) padding-box,
-    radial-gradient(220px circle at var(--spot-x) var(--spot-y),
+    radial-gradient(var(--spot-edge, 220px) circle at var(--spot-x) var(--spot-y),
       color-mix(in srgb, var(--spot-color) calc(var(--spot-a) * 80%), transparent), transparent 70%) border-box,
     linear-gradient(var(--border), var(--border)) border-box;
   transition: --spot-a 0.35s ease, box-shadow 0.25s ease, transform 0.2s var(--ease);
 }
 
 .spotlight:hover { --spot-a: 1; }
+
+/* Nos destaques a escala vem da rolagem (inline, via motion): sem transição de transform,
+   senão a entrada fica atrasada em relação ao scroll */
+.feature.spotlight {
+  --spot-size: 640px;
+  --spot-edge: 460px;
+  --spot-glow: 14%;
+  transition: --spot-a 0.35s ease, box-shadow 0.25s ease;
+}
+
+/* Elementos magnéticos: a mola do motion já suaviza o movimento */
+.btn.magnetic {
+  transition: background 0.2s ease, background-position 0.4s var(--ease), border-color 0.2s ease,
+    box-shadow 0.3s ease;
+}
 
 /* ══════════════════════════════════════
    Responsivo

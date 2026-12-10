@@ -69,27 +69,27 @@ export function Hero() {
               {t.hero.viewProjects}
               <ArrowRight size={18} aria-hidden="true" />
             </MagneticLink>
-            <a href={profile.cvUrl} className="btn btn-secondary" download>
+            <MagneticLink href={profile.cvUrl} className="btn btn-secondary" download>
               <Download size={18} aria-hidden="true" />
               {t.hero.downloadCv}
-            </a>
+            </MagneticLink>
           </div>
 
           <ul className="hero-social hero-in" style={stagger(6)} aria-label={t.hero.social}>
             <li>
-              <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label="GitHub">
+              <MagneticLink strength={0.4} href={profile.links.github} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label="GitHub">
                 <GitHubIcon size={20} />
-              </a>
+              </MagneticLink>
             </li>
             <li>
-              <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label="LinkedIn">
+              <MagneticLink strength={0.4} href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="icon-link" aria-label="LinkedIn">
                 <LinkedInIcon size={20} />
-              </a>
+              </MagneticLink>
             </li>
             <li>
-              <a href={`mailto:${profile.email}`} className="icon-link" aria-label={`E-mail: ${profile.email}`}>
+              <MagneticLink strength={0.4} href={`mailto:${profile.email}`} className="icon-link" aria-label={`E-mail: ${profile.email}`}>
                 <Mail size={20} aria-hidden="true" />
-              </a>
+              </MagneticLink>
             </li>
           </ul>
         </div>

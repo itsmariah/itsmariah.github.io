@@ -32,7 +32,7 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
   return (
     <m.article
       ref={ref}
-      className={`feature${reversed ? ' is-reversed' : ''}`}
+      className={`feature spotlight${reversed ? ' is-reversed' : ''}`}
       style={reduceMotion ? undefined : { scale, opacity }}
     >
       {/* O palco recebe o mouse e não gira; só a capa inclina */}

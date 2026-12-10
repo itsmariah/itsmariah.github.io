@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { profile } from '../data/profile';
 import { reveal } from '../hooks/reveal';
 import { useCopyEmail } from '../hooks/useClipboard';
+import { useMagnetic } from '../hooks/useMagnetic';
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from './Icons';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -44,11 +45,14 @@ function CopyEmailButton() {
 function BigEmail() {
   const { t } = useI18n();
   const { copied, copy } = useCopyEmailFeedback();
+  // Alvo grande: um puxão sutil basta
+  const magnetic = useMagnetic(0.08);
 
   return (
-    <button
+    <m.button
+      {...magnetic}
       type="button"
-      className={`cta-email${copied ? ' copied' : ''}`}
+      className={`cta-email magnetic${copied ? ' copied' : ''}`}
       onClick={copy}
       aria-label={`${copied ? t.contact.copied : t.contact.copyEmail}: ${profile.email}`}
     >
@@ -57,7 +61,7 @@ function BigEmail() {
         {copied ? <Check size={16} /> : <Copy size={16} />}
         {copied ? t.contact.copied : t.contact.copyEmail}
       </span>
-    </button>
+    </m.button>
   );
 }
 
