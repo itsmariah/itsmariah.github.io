@@ -36,6 +36,10 @@ export function Hero() {
 
   return (
     <header className="hero">
+      {/* Abertura de cena: faixas de cinema que se recolhem enquanto o nome entra (ver .letterbox no CSS) */}
+      <span className="letterbox letterbox-top" aria-hidden="true" />
+      <span className="letterbox letterbox-bottom" aria-hidden="true" />
+
       <div className="container hero-grid">
         <div className="hero-text">
           <p className="status-pill hero-in" style={stagger(0)}>
