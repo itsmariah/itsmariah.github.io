@@ -18,8 +18,12 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
+// Mesmo fundo de --bg em cada tema (global.css): pinta a barra do navegador no celular
+const THEME_COLOR: Record<Theme, string> = { light: '#fafafc', dark: '#0b0b12' };
+
 function setTheme(next: Theme) {
   document.documentElement.setAttribute('data-theme', next);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[next]);
   try { localStorage.setItem(STORAGE_KEY, next); } catch { /* storage bloqueado */ }
   listeners.forEach((listener) => listener());
 }

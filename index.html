@@ -7,7 +7,9 @@
   <meta name="description" content="Bacharel em Ciência da Computação com foco em desenvolvimento web, apaixonada por transformar ideias em experiências digitais funcionais e intuitivas." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://itsmariah.github.io/" />
+  <meta property="og:site_name" content="itsmariah" />
   <meta property="og:locale" content="pt_BR" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:title" content="Maria Mariah | Desenvolvedora Front-End" />
   <meta property="og:description" content="Bacharel em Ciência da Computação com foco em desenvolvimento web, apaixonada por transformar ideias em experiências digitais funcionais e intuitivas." />
   <!-- Cartão de compartilhamento gerado a partir de scripts/og-image.html -->
@@ -23,6 +25,38 @@
   <meta name="twitter:image:alt" content="Maria Mariah, Desenvolvedora Front-End — React, TypeScript, Next.js e Node.js" />
   <link rel="canonical" href="https://itsmariah.github.io/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Cor da barra do navegador no celular: acompanha o tema do site (ver script abaixo e useTheme) -->
+  <meta name="theme-color" content="#0b0b12" />
+  <!-- Dados estruturados: ajudam buscadores a entender quem é a pessoa por trás do site -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://itsmariah.github.io/#person",
+          "name": "Maria Mariah",
+          "url": "https://itsmariah.github.io/",
+          "image": "https://itsmariah.github.io/assets/images/foto_profissional-720.webp",
+          "jobTitle": "Desenvolvedora Front-End",
+          "description": "Bacharel em Ciência da Computação com foco em desenvolvimento web, apaixonada por transformar ideias em experiências digitais funcionais e intuitivas.",
+          "alumniOf": { "@type": "CollegeOrUniversity", "name": "UNIPÊ" },
+          "address": { "@type": "PostalAddress", "addressLocality": "João Pessoa", "addressRegion": "PB", "addressCountry": "BR" },
+          "knowsAbout": ["React", "TypeScript", "JavaScript", "Next.js", "Node.js", "UI/UX"],
+          "sameAs": ["https://github.com/itsmariah", "https://www.linkedin.com/in/maria-mariah-queiroga-508757182/"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://itsmariah.github.io/#website",
+          "name": "itsmariah",
+          "url": "https://itsmariah.github.io/",
+          "inLanguage": ["pt-BR", "en"],
+          "author": { "@id": "https://itsmariah.github.io/#person" }
+        }
+      ]
+    }
+  </script>
   <!-- Aplica tema e idioma antes do primeiro paint (evita flash) -->
   <script>
     (function () {
@@ -30,6 +64,7 @@
         var stored = localStorage.getItem('portfolio-theme');
         var theme = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafafc');
         var lang = localStorage.getItem('portfolio-lang');
         if (lang !== 'pt' && lang !== 'en') lang = navigator.language.toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en';
         if (lang === 'en') document.documentElement.lang = 'en';

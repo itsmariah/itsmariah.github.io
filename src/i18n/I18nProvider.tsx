@@ -49,6 +49,9 @@ export function I18nProvider({ children, pageTitle = defaultTitle }: I18nProvide
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];
     document.title = pageTitle(DICTIONARIES[lang]);
+    // Buscadores renderizam a página no idioma deles (o Google, em inglês): a descrição acompanha o título.
+    // Só a página principal tem essa meta (a 404 é noindex)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', DICTIONARIES[lang].hero.description);
   }, [lang, pageTitle]);
 
   const value = useMemo<I18nValue>(() => ({
