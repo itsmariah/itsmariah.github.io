@@ -19,10 +19,10 @@ describe('projectIdFromHash / projectUrl', () => {
     expect(projectUrl('geldtrack')).toBe(`${window.location.origin}/#projeto/geldtrack`);
   });
 
-  it('lê o id também no link do estudo de caso', () => {
+  it('lê o id do hash do estudo de caso; o link compartilhável é a página própria', () => {
     window.history.replaceState(null, '', '/#projeto/geldtrack/estudo');
     expect(projectIdFromHash()).toBe('geldtrack');
-    expect(projectUrl('geldtrack', 'case')).toBe(`${window.location.origin}/#projeto/geldtrack/estudo`);
+    expect(projectUrl('geldtrack', 'case')).toBe(`${window.location.origin}/projetos/geldtrack/`);
   });
 });
 

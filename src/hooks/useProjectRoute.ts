@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { casePagePath } from '../seo/casePages';
 
 const PREFIX = 'projeto/';
 const CASE_SUFFIX = '/estudo';
@@ -22,9 +23,13 @@ export function projectIdFromHash() {
 
 const hashFor = (id: string, view: ProjectView) => `#${PREFIX}${id}${view === 'case' ? CASE_SUFFIX : ''}`;
 
-/** Link compartilhável que abre o projeto direto no resumo (ou no estudo de caso). */
+/**
+ * Link compartilhável que abre o projeto direto no resumo (ou no estudo de caso).
+ * O do estudo de caso aponta para a página própria dele, que tem a prévia certa ao ser compartilhada.
+ */
 export function projectUrl(id: string, view: ProjectView = 'summary') {
   const { origin, pathname } = window.location;
+  if (view === 'case') return `${origin}${casePagePath(id)}`;
   return `${origin}${pathname}${hashFor(id, view)}`;
 }
 
