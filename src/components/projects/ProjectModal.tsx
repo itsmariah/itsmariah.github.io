@@ -1,105 +1,25 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Link2, X } from 'lucide-react';
-import { AnimatePresence, m } from 'motion/react';
-import { format, useI18n } from '../../i18n/I18nProvider';
+import { useRef } from 'react';
+import { ArrowRight, ArrowUpRight, Check, Link2, X } from 'lucide-react';
+import { m } from 'motion/react';
+import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
 import { useCopyText } from '../../hooks/useClipboard';
 import { useModal } from '../../hooks/useModal';
 import { projectUrl } from '../../hooks/useProjectRoute';
 import { GitHubIcon } from '../Icons';
 import { ProjectBadges, ProjectOrigin, ProjectStory, TagList } from './ProjectBadges';
-import { EmptyCover, Frame } from './ProjectCover';
+import type { OriginRect } from './CaseStudy';
+import { Gallery } from './ProjectGallery';
 import { RepoActivity } from './RepoActivity';
-
-function Gallery({ project }: { project: Project }) {
-  const { t, l } = useI18n();
-  const [index, setIndex] = useState(0);
-  const { images } = project;
-  const total = images.length;
-  const go = (step: number) => setIndex((i) => (i + step + total) % total);
-
-  // Setas do teclado trocam a imagem (Esc e Tab ficam com o useModal)
-  useEffect(() => {
-    if (total < 2) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + total) % total);
-      if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % total);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [total]);
-
-  if (total === 0) {
-    return (
-      <div className="gallery" style={{ '--project-accent': project.accent } as CSSProperties}>
-        <div className="cover cover-modal"><EmptyCover project={project} /></div>
-      </div>
-    );
-  }
-
-  const image = images[index];
-
-  return (
-    <div className="gallery" style={{ '--project-accent': project.accent } as CSSProperties}>
-      <div className="cover cover-modal">
-        <Frame project={project}>
-          <AnimatePresence initial={false} mode="popLayout">
-            <m.img
-              key={image.src}
-              src={image.src}
-              alt={`${project.name} — ${l(image.caption)}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-            />
-          </AnimatePresence>
-        </Frame>
-
-        {total > 1 && (
-          <>
-            <button type="button" className="gallery-nav is-prev" aria-label={t.slideshow.prev} onClick={() => go(-1)}>
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button type="button" className="gallery-nav is-next" aria-label={t.slideshow.next} onClick={() => go(1)}>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </>
-        )}
-      </div>
-
-      {total > 1 && (
-        <div className="gallery-footer">
-          <p className="gallery-caption" aria-live="polite">
-            {l(image.caption)} <span>· {index + 1}/{total}</span>
-          </p>
-          <ul className="gallery-thumbs">
-            {images.map((img, i) => (
-              <li key={img.src}>
-                <button
-                  type="button"
-                  className={`thumb${project.frame === 'app' ? ' is-portrait' : ''}`}
-                  aria-label={format(t.slideshow.goTo, { n: i + 1, total })}
-                  aria-current={i === index ? 'true' : undefined}
-                  onClick={() => setIndex(i)}
-                >
-                  <img src={img.src} alt="" loading="lazy" decoding="async" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
 
 interface ProjectModalProps {
   project: Project;
   onClose: () => void;
+  /** Abre o estudo de caso (só nos projetos que têm um); recebe a caixa do modal, de onde a página se expande */
+  onOpenCase?: (from: OriginRect) => void;
 }
 
-export function ProjectModal({ project, onClose }: ProjectModalProps) {
+export function ProjectModal({ project, onClose, onOpenCase }: ProjectModalProps) {
   const { t, l } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const copyText = useCopyText();
@@ -157,6 +77,27 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </li>
               ))}
             </ul>
+
+            {/* O resumo é a leitura rápida; quem quiser o processo completo abre o estudo de caso */}
+            {onOpenCase && (
+              <div className="case-cta">
+                <div>
+                  <p className="case-cta-title">{t.projects.caseStudy.ctaTitle}</p>
+                  <p className="case-cta-text">{t.projects.caseStudy.ctaText}</p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    const rect = dialogRef.current?.getBoundingClientRect();
+                    if (rect) onOpenCase(rect);
+                  }}
+                >
+                  {t.projects.caseStudy.read}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           <aside className="modal-aside">

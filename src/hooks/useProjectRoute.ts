@@ -1,39 +1,56 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const PREFIX = 'projeto/';
+const CASE_SUFFIX = '/estudo';
 
-/** id do projeto no hash da URL (#projeto/<id>), ou null. */
-export function projectIdFromHash() {
+export type ProjectView = 'summary' | 'case';
+
+/** Projeto e camada (resumo no modal ou estudo de caso) lidos do hash da URL, ou null. */
+function routeFromHash(): { id: string; view: ProjectView } | null {
   const hash = decodeURIComponent(window.location.hash.slice(1));
-  return hash.startsWith(PREFIX) ? hash.slice(PREFIX.length) : null;
+  if (!hash.startsWith(PREFIX)) return null;
+  const rest = hash.slice(PREFIX.length);
+  return rest.endsWith(CASE_SUFFIX)
+    ? { id: rest.slice(0, -CASE_SUFFIX.length), view: 'case' }
+    : { id: rest, view: 'summary' };
 }
 
-/** Link compartilhável que abre o projeto direto no modal. */
-export function projectUrl(id: string) {
+/** id do projeto no hash da URL (#projeto/<id> ou #projeto/<id>/estudo), ou null. */
+export function projectIdFromHash() {
+  return routeFromHash()?.id ?? null;
+}
+
+const hashFor = (id: string, view: ProjectView) => `#${PREFIX}${id}${view === 'case' ? CASE_SUFFIX : ''}`;
+
+/** Link compartilhável que abre o projeto direto no resumo (ou no estudo de caso). */
+export function projectUrl(id: string, view: ProjectView = 'summary') {
   const { origin, pathname } = window.location;
-  return `${origin}${pathname}#${PREFIX}${id}`;
+  return `${origin}${pathname}${hashFor(id, view)}`;
 }
 
 /**
- * Projeto aberto no modal, guardado no hash da URL: o link pode ser compartilhado
- * e o botão "voltar" do navegador fecha o modal.
+ * Projeto aberto, guardado no hash da URL: o link pode ser compartilhado e o "voltar" do navegador
+ * desfaz uma camada por vez (estudo de caso → resumo → página).
  */
 export function useProjectRoute(validIds: ReadonlySet<string>) {
   const read = useCallback(() => {
-    const id = projectIdFromHash();
-    return id && validIds.has(id) ? id : null;
+    const route = routeFromHash();
+    return route && validIds.has(route.id) ? route : null;
   }, [validIds]);
 
-  const [openId, setOpenId] = useState<string | null>(read);
-  // true quando a entrada do histórico foi criada aqui: aí fechar = voltar no histórico
-  const pushedRef = useRef(false);
+  const [route, setRoute] = useState(read);
+  // Quantas entradas do histórico foram criadas aqui: fechar tudo = voltar esse tanto
+  const depthRef = useRef(0);
+  // Projeto cujo resumo está logo abaixo do estudo de caso no histórico
+  const summaryBelowRef = useRef<string | null>(null);
 
   // Voltar/avançar no navegador ou editar o hash à mão
   useEffect(() => {
     const sync = () => {
-      const id = read();
-      if (!id) pushedRef.current = false;
-      setOpenId(id);
+      const next = read();
+      if (!next) depthRef.current = 0;
+      else if (next.view === 'summary') depthRef.current = Math.min(depthRef.current, 1);
+      setRoute(next);
     };
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
@@ -43,23 +60,62 @@ export function useProjectRoute(validIds: ReadonlySet<string>) {
     };
   }, [read]);
 
+  /** Abre o resumo do projeto (modal). */
   const open = useCallback((id: string) => {
-    history.pushState(null, '', `#${PREFIX}${id}`);
-    pushedRef.current = true;
-    setOpenId(id);
+    history.pushState(null, '', hashFor(id, 'summary'));
+    depthRef.current = 1;
+    setRoute({ id, view: 'summary' });
   }, []);
 
-  const close = useCallback(() => {
-    if (pushedRef.current) {
-      // O popstate resultante limpa o openId
-      pushedRef.current = false;
+  /** Do resumo para o estudo de caso do mesmo projeto. */
+  const openCase = useCallback((id: string) => {
+    history.pushState(null, '', hashFor(id, 'case'));
+    depthRef.current += 1;
+    summaryBelowRef.current = id;
+    setRoute({ id, view: 'case' });
+  }, []);
+
+  /** Troca o estudo de caso aberto sem criar entrada no histórico. */
+  const switchTo = useCallback((id: string) => {
+    history.replaceState(null, '', hashFor(id, 'case'));
+    setRoute({ id, view: 'case' });
+  }, []);
+
+  /** Do estudo de caso de volta ao resumo do projeto que está aberto. */
+  const backToSummary = useCallback(() => {
+    const id = routeFromHash()?.id;
+    if (!id) return;
+    if (depthRef.current >= 2 && summaryBelowRef.current === id) {
+      // O resumo deste projeto está logo abaixo no histórico: o popstate atualiza a rota
       history.back();
     } else {
-      // Chegou por um link compartilhado: só tira o hash, sem sair do site
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-      setOpenId(null);
+      // Chegou por link direto ou trocou de projeto pelo "próximo": troca a camada no lugar
+      history.replaceState(null, '', hashFor(id, 'summary'));
+      setRoute({ id, view: 'summary' });
     }
   }, []);
 
-  return { openId, open, close };
+  /** Fecha tudo e volta para a página. */
+  const close = useCallback(() => {
+    const depth = depthRef.current;
+    depthRef.current = 0;
+    if (depth > 0) {
+      // O popstate resultante limpa a rota
+      history.go(-depth);
+    } else {
+      // Chegou por um link compartilhado: só tira o hash, sem sair do site
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      setRoute(null);
+    }
+  }, []);
+
+  return {
+    openId: route?.id ?? null,
+    view: route?.view ?? null,
+    open,
+    openCase,
+    switchTo,
+    backToSummary,
+    close,
+  };
 }

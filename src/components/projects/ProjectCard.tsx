@@ -35,7 +35,7 @@ export function ProjectCard({ project, onOpen, ref }: ProjectCardProps) {
       <ProjectCover project={project} playing={hovered} />
 
       <div className="project-card-body">
-        <ProjectBadges project={project} />
+        <ProjectBadges project={project} showCaseStudy />
         <h3 className="project-card-title">
           {/* O ::after deste botão cobre o card inteiro: clicar em qualquer lugar abre os detalhes */}
           <button type="button" className="card-open" onClick={onOpen}>

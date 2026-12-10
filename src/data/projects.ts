@@ -6,6 +6,29 @@ export interface ProjectImage {
   caption: Localized;
 }
 
+/** Um par título + texto (decisões técnicas do estudo de caso) */
+export interface CaseNote {
+  title: Localized;
+  text: Localized;
+}
+
+/**
+ * Estudo de caso: página em tela cheia com o processo por trás do projeto.
+ * Só fatos reais, tirados do README, do histórico e dos testes do repositório.
+ */
+export interface CaseStudy {
+  /** Meu papel no projeto */
+  role: Localized;
+  /** Quando começou e em que pé está */
+  period: Localized;
+  /** Números reais (testes, estudo com usuários, fases): nunca estimativas */
+  metrics?: { value: string | Localized; label: Localized }[];
+  /** O que foi decidido e por quê */
+  decisions: CaseNote[];
+  /** O que o projeto me ensinou */
+  learnings: Localized[];
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -18,6 +41,8 @@ export interface Project {
   origin?: Localized;
   /** Do problema ao resultado — aparece no modal. Só fatos reais, sem números inventados. */
   story?: { problem: Localized; solution: Localized; result: Localized };
+  /** Página de estudo de caso; sem isso o projeto abre no modal */
+  caseStudy?: CaseStudy;
   /** Selos extras, como "em breve" ou "app em desenvolvimento" */
   notes?: Localized[];
   description: Localized;
@@ -63,6 +88,55 @@ export const projects: Project[] = [
         pt: 'Quem testou elogiou a proposta, o sistema de gamificação, a estrutura dos desafios e a avaliação das respostas por IA.',
         en: 'Users praised the concept, the gamification system, the structure of the challenges, and the AI evaluation of their answers.',
       },
+    },
+    caseStudy: {
+      role: { pt: 'Projeto individual, do TCC à publicação: pesquisa, design da interface, front-end, back-end, integração com IA e deploy.', en: 'A solo project, from capstone to launch: research, interface design, front-end, back-end, AI integration, and deployment.' },
+      period: { pt: 'Mar/2026 até hoje · TCC aprovado em jun/2026 e em evolução desde então', en: 'Mar 2026 to today · capstone approved in Jun 2026 and still evolving' },
+      metrics: [
+        { value: { pt: '97,9', en: '97.9' }, label: { pt: 'SUS médio na 2ª rodada do estudo piloto (era 91,2 na 1ª)', en: 'Average SUS score in the second pilot round (up from 91.2)' } },
+        { value: { pt: '+2,4', en: '+2.4' }, label: { pt: 'na coerência percebida do feedback da IA, que foi de 2,6 para 5,0 (de 5)', en: 'in perceived coherence of the AI feedback, which went from 2.6 to 5.0 (out of 5)' } },
+        { value: '15', label: { pt: 'desafios abertos avaliados por IA, cada um com casos de teste próprios', en: 'open-ended challenges graded by AI, each with its own test cases' } },
+      ],
+      decisions: [
+        {
+          title: { pt: 'Testar a IA como se testa código', en: 'Testing the AI like code' },
+          text: {
+            pt: 'Um conjunto fixo de respostas fracas, boas e ideais, além de tentativas de manipular a nota, mede o avaliador a cada mudança de prompt ou de modelo. O resultado é comparado com uma linha de base antes de publicar.',
+            en: 'A fixed set of weak, good, and ideal answers, plus attempts to game the score, measures the grader on every prompt or model change. The result is compared against a baseline before shipping.',
+          },
+        },
+        {
+          title: { pt: 'Validar com quem usa', en: 'Validating with real users' },
+          text: {
+            pt: 'O estudo piloto teve duas rodadas. Entre elas, os desafios abertos foram reescritos com cenários únicos, e o feedback da IA deixou de ser percebido como genérico.',
+            en: 'The pilot study ran in two rounds. In between, the open-ended challenges were rewritten with unique scenarios, and the AI feedback stopped being seen as generic.',
+          },
+        },
+        {
+          title: { pt: 'Banco leve no desenvolvimento, robusto em produção', en: 'A light database in development, a robust one in production' },
+          text: {
+            pt: 'PostgreSQL no Neon em produção e PGlite, um Postgres que roda dentro do Node, no desenvolvimento e nos testes. A suíte roda sem precisar de um servidor de banco.',
+            en: 'PostgreSQL on Neon in production, and PGlite, a Postgres that runs inside Node, for development and tests. The test suite runs without a database server.',
+          },
+        },
+        {
+          title: { pt: 'Evoluir depois da entrega', en: 'Evolving after delivery' },
+          text: {
+            pt: 'Depois do TCC, uma auditoria técnica completa (arquitetura, segurança, performance, testes e produto) virou um roadmap em fases, com prioridades definidas.',
+            en: 'After the capstone, a full technical audit (architecture, security, performance, tests, and product) became a phased roadmap with clear priorities.',
+          },
+        },
+      ],
+      learnings: [
+        {
+          pt: 'Ouvir usuários muda as prioridades: foram os números do piloto que mostraram onde o feedback da IA precisava melhorar.',
+          en: 'Listening to users changes priorities: the pilot numbers showed exactly where the AI feedback needed work.',
+        },
+        {
+          pt: 'Um recurso com IA precisa de testes próprios. Sem uma linha de base, não dá para saber se uma mudança de prompt melhorou ou piorou o resultado.',
+          en: 'An AI feature needs its own tests. Without a baseline, there is no way to tell whether a prompt change made things better or worse.',
+        },
+      ],
     },
     description: {
       pt: 'Plataforma web gamificada voltada ao aprimoramento de soft skills para desenvolvedores, com desafios interativos e feedback automatizado com apoio de IA.',
@@ -112,6 +186,55 @@ export const projects: Project[] = [
         en: "It hasn't been widely promoted yet, but early users praise its modern layout and wide range of features.",
       },
     },
+    caseStudy: {
+      role: { pt: 'Começou em grupo. Desde então desenvolvo e mantenho sozinha: front-end, API, banco de dados, app desktop e deploy.', en: 'It started as a group project. Since then I have built and maintained it on my own: front-end, API, database, desktop app, and deployment.' },
+      period: { pt: 'Mar/2026 até hoje · publicado, com o app mobile em desenvolvimento', en: 'Mar 2026 to today · live, with the mobile app in progress' },
+      metrics: [
+        { value: '600+', label: { pt: 'testes automatizados no back-end, incluindo todas as rotas da API', en: 'automated back-end tests, covering every API route' } },
+        { value: '3', label: { pt: 'plataformas com o mesmo código: web, PWA e desktop', en: 'platforms from one codebase: web, PWA, and desktop' } },
+        { value: '4', label: { pt: 'moedas, com transferências e despesas em grupo entre elas', en: 'currencies, with transfers and group expenses across them' } },
+      ],
+      decisions: [
+        {
+          title: { pt: 'Dinheiro sem erro de arredondamento', en: 'Money without rounding errors' },
+          text: {
+            pt: 'Os valores ficam em Decimal(12,2) no PostgreSQL, via Prisma, e nunca passam por ponto flutuante nos cálculos financeiros.',
+            en: 'Amounts are stored as Decimal(12,2) in PostgreSQL through Prisma and never go through floating point in financial calculations.',
+          },
+        },
+        {
+          title: { pt: 'Os dados de cada pessoa são só dela', en: 'Everyone only sees their own data' },
+          text: {
+            pt: 'Toda rota filtra os dados pelo usuário do token, nunca pelo que chega na requisição. Os testes de integração verificam isso rota por rota.',
+            en: 'Every route scopes data by the user in the token, never by what comes in the request. Integration tests check this route by route.',
+          },
+        },
+        {
+          title: { pt: 'Sessões que expiram de verdade', en: 'Sessions that really expire' },
+          text: {
+            pt: 'Trocar a senha invalida todos os tokens emitidos antes, e o token de redefinição de senha fica guardado só como hash.',
+            en: 'Changing your password invalidates every token issued before it, and password reset tokens are stored only as hashes.',
+          },
+        },
+        {
+          title: { pt: 'Um código, três plataformas', en: 'One codebase, three platforms' },
+          text: {
+            pt: 'O mesmo front-end em React roda na web, como app instalável (PWA) e empacotado com Electron para Windows, macOS e Linux, com releases automáticas pelo GitHub Actions.',
+            en: 'The same React front-end runs on the web, as an installable app (PWA), and packaged with Electron for Windows, macOS, and Linux, with automated releases on GitHub Actions.',
+          },
+        },
+      ],
+      learnings: [
+        {
+          pt: 'Manter um produto sozinha exige testes: com uma suíte grande, dá para mexer em cálculo financeiro sem medo de quebrar o que já funciona.',
+          en: 'Maintaining a product on my own takes tests: with a large suite, I can change financial calculations without fear of breaking what already works.',
+        },
+        {
+          pt: 'Acessibilidade sai mais barata desde o início: a reordenação por arraste já nasceu funcionando com mouse, toque e teclado.',
+          en: 'Accessibility is cheaper from the start: drag-to-reorder was built to work with mouse, touch, and keyboard from day one.',
+        },
+      ],
+    },
     description: {
       pt: 'Plataforma de gestão financeira pessoal e compartilhada: contas em várias moedas, sincronização bancária via Open Finance, insights automáticos, relatórios, metas, orçamentos e divisão de despesas em grupo. Funciona na web, como PWA e como app desktop.',
       en: 'A personal and shared finance platform: multi-currency accounts, bank sync via Open Finance, automatic insights, reports, goals, budgets, and group expense splitting. Runs on the web, as a PWA, and as a desktop app.',
@@ -160,6 +283,55 @@ export const projects: Project[] = [
         en: 'Approved by the owners. Launch is pending domain registration and other legal steps.',
       },
     },
+    caseStudy: {
+      role: { pt: 'Projeto individual para uma loja real: levantamento de requisitos, modelagem de dados, design, desenvolvimento full-stack e integração de pagamento.', en: 'A solo project for a real shop: requirements gathering, data modeling, design, full-stack development, and payment integration.' },
+      period: { pt: 'Set/2026 até hoje · aprovado pelos proprietários, com lançamento em breve', en: 'Sep 2026 to today · approved by the owners, launching soon' },
+      metrics: [
+        { value: '8', label: { pt: 'fases do planejamento original concluídas', en: 'phases of the original plan completed' } },
+        { value: '5', label: { pt: 'melhorias extras, que surgiram do uso real da loja', en: 'extra improvements that came from real use of the shop' } },
+        { value: '3', label: { pt: 'níveis de acesso para a equipe, com permissões por ação', en: 'team access levels, with per-action permissions' } },
+      ],
+      decisions: [
+        {
+          title: { pt: 'O webhook não é a fonte da verdade', en: 'The webhook is not the source of truth' },
+          text: {
+            pt: 'A assinatura do Mercado Pago é validada e, mesmo assim, o status é consultado na API deles antes de o pedido ser marcado como pago.',
+            en: 'Mercado Pago\'s signature is validated, and even then the status is checked against their API before an order is marked as paid.',
+          },
+        },
+        {
+          title: { pt: 'Cupom sem corrida', en: 'Coupons without race conditions' },
+          text: {
+            pt: 'O uso de um cupom é debitado de forma atômica, dentro de uma transação, para que dois pedidos simultâneos não usem a última vaga de um cupom limitado.',
+            en: 'Coupon usage is debited atomically inside a transaction, so two simultaneous orders cannot both take the last use of a limited coupon.',
+          },
+        },
+        {
+          title: { pt: 'Um pedido nunca muda depois de feito', en: 'An order never changes once placed' },
+          text: {
+            pt: 'Preço, nome do produto, endereço e cupom ficam gravados em cada pedido. Repreçar um produto ou excluir um cupom não altera o histórico.',
+            en: 'Price, product name, address, and coupon are stored on each order. Repricing a product or deleting a coupon never changes the history.',
+          },
+        },
+        {
+          title: { pt: 'Autorização em duas camadas', en: 'Two layers of authorization' },
+          text: {
+            pt: 'As rotas são protegidas e cada ação no servidor confere de novo a permissão específica. Esconder um botão nunca é tratado como segurança.',
+            en: 'Routes are protected, and every server action checks its specific permission again. Hiding a button is never treated as security.',
+          },
+        },
+      ],
+      learnings: [
+        {
+          pt: 'Planejar antes de codar (requisitos, casos de uso e modelagem) deixou as fases previsíveis e abriu espaço para encaixar o que surgiu no uso real.',
+          en: 'Planning before coding (requirements, use cases, and data modeling) kept the phases predictable and left room for what came up in real use.',
+        },
+        {
+          pt: 'Com pagamento, o servidor desconfia de tudo que vem de fora e confirma cada informação antes de agir.',
+          en: 'With payments, the server distrusts everything from the outside and confirms each piece of information before acting.',
+        },
+      ],
+    },
     description: {
       pt: 'Sistema web completo para uma confeitaria artesanal real: cardápio, pedidos online, pagamento por Pix e cartão via Mercado Pago e painel administrativo com níveis de acesso.',
       en: 'A full web system for a real artisan bakery: menu, online ordering, Pix and credit card payments via Mercado Pago, and an admin dashboard with role-based access.',
@@ -201,6 +373,55 @@ export const projects: Project[] = [
         pt: 'Catálogo, conta do cliente, carrinho, pedidos, estoque e painel administrativo já estão prontos. Os próximos passos são campanhas, relatórios e o lançamento com domínio próprio.',
         en: 'The catalog, customer accounts, cart, orders, stock, and admin dashboard are done. Next up are campaigns, reports, and launching on its own domain.',
       },
+    },
+    caseStudy: {
+      role: { pt: 'Projeto individual para uma loja real: especificação, banco de dados e segurança, front-end e painel administrativo.', en: 'A solo project for a real shop: specification, database and security, front-end, and admin dashboard.' },
+      period: { pt: 'Nov/2026 até hoje · 7 de 9 fases concluídas', en: 'Nov 2026 to today · 7 of 9 phases completed' },
+      metrics: [
+        { value: { pt: '7 de 9', en: '7 of 9' }, label: { pt: 'fases do roadmap concluídas', en: 'roadmap phases completed' } },
+        { value: '20 min', label: { pt: 'de reserva de estoque por pedido, configurável', en: 'of stock reservation per order, configurable' } },
+        { value: '7', label: { pt: 'perfis cobertos pelos testes automáticos de segurança do banco', en: 'user roles covered by automated database security tests' } },
+      ],
+      decisions: [
+        {
+          title: { pt: 'O servidor é a fonte da verdade', en: 'The server is the source of truth' },
+          text: {
+            pt: 'O carrinho guarda só id e quantidade. Preço, frete e estoque são recalculados por uma função SQL que confere tudo de novo dentro de uma transação.',
+            en: 'The cart stores only ids and quantities. Prices, shipping, and stock are recalculated by a SQL function that checks everything again inside a transaction.',
+          },
+        },
+        {
+          title: { pt: 'Estoque que não conta em dobro', en: 'Stock that never counts twice' },
+          text: {
+            pt: 'Reservar, confirmar, cancelar e expirar são funções SQL que travam as linhas em ordem fixa. Confirmar ou cancelar duas vezes não mexe no estoque duas vezes.',
+            en: 'Reserving, confirming, cancelling, and expiring are SQL functions that lock rows in a fixed order. Confirming or cancelling twice never changes stock twice.',
+          },
+        },
+        {
+          title: { pt: 'Segurança em três camadas', en: 'Security in three layers' },
+          text: {
+            pt: 'A rota, a ação no servidor e o próprio banco (Row Level Security) conferem a permissão. Os testes provam o que cada papel pode ver e fazer.',
+            en: 'The route, the server action, and the database itself (Row Level Security) all check permissions. Tests prove what each role can see and do.',
+          },
+        },
+        {
+          title: { pt: 'Vitrine rápida, carrinho sempre atualizado', en: 'A fast storefront, an always up-to-date cart' },
+          text: {
+            pt: 'O catálogo fica em cache e é revalidado quando o painel muda produtos ou estoque. Carrinho e checkout sempre leem direto do banco.',
+            en: 'The catalog is cached and revalidated when the dashboard changes products or stock. Cart and checkout always read straight from the database.',
+          },
+        },
+      ],
+      learnings: [
+        {
+          pt: 'Levar as regras de negócio para o banco torna a segurança verificável: dá para testar o que cada papel consegue fazer, em vez de confiar na interface.',
+          en: 'Moving business rules into the database makes security verifiable: I can test what each role is able to do instead of trusting the interface.',
+        },
+        {
+          pt: 'Escopo enxuto também é decisão: finalizar pelo WhatsApp, sem gateway, deixou o foco no que a loja mais precisava, estoque e controle.',
+          en: 'A lean scope is a decision too: completing orders over WhatsApp, without a payment gateway, kept the focus on what the shop needed most: stock and control.',
+        },
+      ],
     },
     description: {
       pt: 'Loja virtual completa para uma papelaria real: catálogo com busca, carrinho, pedidos finalizados pelo WhatsApp, controle de estoque com reserva e painel administrativo com níveis de acesso.',

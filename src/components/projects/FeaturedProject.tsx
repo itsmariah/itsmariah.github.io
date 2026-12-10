@@ -59,7 +59,7 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
       </m.div>
 
       <div className="feature-body">
-        <ProjectBadges project={project} showFeatured />
+        <ProjectBadges project={project} showFeatured showCaseStudy />
         <h3 className="feature-title">{project.name}</h3>
         <p className="feature-description">{l(project.description)}</p>
         <ProjectOrigin project={project} />

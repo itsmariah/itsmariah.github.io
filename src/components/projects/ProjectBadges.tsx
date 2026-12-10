@@ -2,7 +2,14 @@ import { Lightbulb, Target, Trophy, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
 
-export function ProjectBadges({ project, showFeatured = false }: { project: Project; showFeatured?: boolean }) {
+interface ProjectBadgesProps {
+  project: Project;
+  showFeatured?: boolean;
+  /** Selo "Estudo de caso" nos cards (na própria página ele seria redundante) */
+  showCaseStudy?: boolean;
+}
+
+export function ProjectBadges({ project, showFeatured = false, showCaseStudy = false }: ProjectBadgesProps) {
   const { t, l } = useI18n();
   const published = project.status === 'published';
 
@@ -12,6 +19,7 @@ export function ProjectBadges({ project, showFeatured = false }: { project: Proj
       <span className={`badge badge-status ${published ? 'is-published' : 'is-progress'}`}>
         {published ? t.status.published : t.status.inProgress}
       </span>
+      {showCaseStudy && project.caseStudy && <span className="badge badge-case">{t.projects.caseStudy.label}</span>}
       {project.team && <span className="badge">{t.projects.team}</span>}
       {project.notes?.map((note) => <span className="badge badge-note" key={note.pt}>{l(note)}</span>)}
     </div>

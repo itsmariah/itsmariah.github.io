@@ -18,6 +18,12 @@ describe('projectIdFromHash / projectUrl', () => {
   it('monta o link compartilhável', () => {
     expect(projectUrl('geldtrack')).toBe(`${window.location.origin}/#projeto/geldtrack`);
   });
+
+  it('lê o id também no link do estudo de caso', () => {
+    window.history.replaceState(null, '', '/#projeto/geldtrack/estudo');
+    expect(projectIdFromHash()).toBe('geldtrack');
+    expect(projectUrl('geldtrack', 'case')).toBe(`${window.location.origin}/#projeto/geldtrack/estudo`);
+  });
 });
 
 describe('useProjectRoute', () => {
@@ -48,5 +54,35 @@ describe('useProjectRoute', () => {
     window.history.replaceState(null, '', '/#projeto/nao-existe');
     const { result } = renderHook(() => useProjectRoute(IDS));
     expect(result.current.openId).toBeNull();
+  });
+
+  it('do resumo abre o estudo de caso, volta ao resumo e fecha tudo', async () => {
+    window.history.replaceState(null, '', '/');
+    const { result } = renderHook(() => useProjectRoute(IDS));
+
+    act(() => result.current.open('skillupdev'));
+    act(() => result.current.openCase('skillupdev'));
+    expect(result.current.view).toBe('case');
+    expect(window.location.hash).toBe('#projeto/skillupdev/estudo');
+
+    act(() => result.current.backToSummary());
+    await waitFor(() => expect(result.current.view).toBe('summary'));
+    expect(result.current.openId).toBe('skillupdev');
+    expect(window.location.hash).toBe('#projeto/skillupdev');
+
+    act(() => result.current.openCase('skillupdev'));
+    act(() => result.current.close());
+    await waitFor(() => expect(result.current.openId).toBeNull());
+    expect(window.location.hash).toBe('');
+  });
+
+  it('chegando pelo link do estudo de caso, voltar troca para o resumo no lugar', () => {
+    window.history.replaceState(null, '', '/#projeto/geldtrack/estudo');
+    const { result } = renderHook(() => useProjectRoute(IDS));
+    expect(result.current).toMatchObject({ openId: 'geldtrack', view: 'case' });
+
+    act(() => result.current.backToSummary());
+    expect(result.current).toMatchObject({ openId: 'geldtrack', view: 'summary' });
+    expect(window.location.hash).toBe('#projeto/geldtrack');
   });
 });
