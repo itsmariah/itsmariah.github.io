@@ -13,7 +13,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 </div>
 
-> **English:** Personal portfolio built from scratch with React 19, TypeScript and Vite. Highlights: light/dark themes with an animated View Transition, a ⌘K command palette, shareable project links, live GitHub activity, PT/EN with browser-language detection, 45 unit tests plus end-to-end tests with Playwright and axe on desktop and mobile, and Lighthouse 99 (desktop) / 92 (mobile) for performance with 100 in accessibility, best practices and SEO.
+> **English:** Personal portfolio built from scratch with React 19, TypeScript and Vite. Highlights: light/dark themes with an animated View Transition, a ⌘K command palette, shareable project links, live GitHub activity, PT/EN with browser-language detection, 46 unit tests plus end-to-end tests with Playwright and axe on desktop and mobile, and Lighthouse 99 (desktop) / 92 (mobile) for performance with 100 in accessibility, best practices and SEO.
 
 ---
 
@@ -46,7 +46,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 
 <sub>Medido com o Lighthouse 12 sobre o build de produção (mobile: mediana de 3 execuções, com CPU e rede simuladas). LCP de 0,6 s no desktop e CLS 0 nos dois.</sub>
 
-- **45 testes** com Vitest e Testing Library: lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
+- **46 testes** com Vitest e Testing Library: lógica pura (busca da paleta, datas relativas, detecção de sequência), integridade dos dados (toda imagem e PDF citados existem, PT e EN têm as mesmas chaves e variáveis), rota dos projetos e a paleta de comandos de ponta a ponta
 - **Testes de ponta a ponta** com Playwright no build de produção, em desktop e celular: card → resumo → estudo de caso → voltar, página própria do estudo de caso, tema e idioma, e checagem de acessibilidade com axe (WCAG 2.1 AA) na página, no resumo e no estudo de caso
 - **CI no GitHub Actions:** checagem de tipos, testes e testes de ponta a ponta em todo push e pull request. O deploy na main só acontece se tudo passar
 - **TypeScript estrito**, com `noUnusedLocals` e `noUnusedParameters`
