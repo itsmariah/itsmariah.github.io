@@ -60,6 +60,8 @@ export const en: Dictionary = {
     filterAll: 'All',
     filterLabel: 'Filter projects by technology',
     others: 'Other projects',
+    railHintScroll: 'Keep scrolling to see more projects',
+    railHintSwipe: 'Swipe sideways to see more projects',
     showing: '{count} projects with {tag}',
     showingOne: '1 project with {tag}',
     clearFilter: 'Clear filter',

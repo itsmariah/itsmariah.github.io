@@ -60,6 +60,8 @@ export const pt = {
     filterAll: 'Todos',
     filterLabel: 'Filtrar projetos por tecnologia',
     others: 'Outros projetos',
+    railHintScroll: 'Continue rolando para ver mais projetos',
+    railHintSwipe: 'Deslize para o lado para ver mais projetos',
     showing: '{count} projetos com {tag}',
     showingOne: '1 projeto com {tag}',
     clearFilter: 'Limpar filtro',

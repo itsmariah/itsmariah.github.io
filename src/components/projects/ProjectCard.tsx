@@ -11,11 +11,13 @@ import { RepoActivity } from './RepoActivity';
 interface ProjectCardProps {
   project: Project;
   onOpen: () => void;
+  /** Animação de layout ao filtrar (grade); desligada na faixa horizontal, que se move sozinha */
+  layout?: boolean;
   /** O AnimatePresence com mode="popLayout" precisa de ref no filho direto */
   ref?: Ref<HTMLLIElement>;
 }
 
-export function ProjectCard({ project, onOpen, ref }: ProjectCardProps) {
+export function ProjectCard({ project, onOpen, layout = true, ref }: ProjectCardProps) {
   const { t, l } = useI18n();
   // Mouse sobre o card: a capa passa pelas imagens da galeria
   const [hovered, setHovered] = useState(false);
@@ -23,7 +25,7 @@ export function ProjectCard({ project, onOpen, ref }: ProjectCardProps) {
   return (
     <m.li
       ref={ref}
-      layout
+      layout={layout}
       className="project-card spotlight"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={() => setHovered(false)}

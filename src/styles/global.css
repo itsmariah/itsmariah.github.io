@@ -3290,3 +3290,118 @@ main:focus { outline: none; }
 }
 
 .cursor-ring[data-state="label"] .cursor-label { opacity: 1; scale: 1; }
+
+/* ══════════════════════════════════════
+   Faixa horizontal dos outros projetos (ProjectRail.tsx)
+══════════════════════════════════════ */
+.rail-head { gap: 24px; }
+
+.rail-head-end {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Dica "role / deslize para ver mais", com a seta empurrando para o lado */
+.rail-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.rail-hint svg {
+  color: var(--accent-text);
+  animation: rail-nudge 1.6s var(--ease) infinite;
+}
+
+@keyframes rail-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 5px 0; }
+}
+
+/* Barra fina que mostra quanto da faixa já passou */
+.rail-progress {
+  flex: 0 0 160px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.rail-progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--gradient-brand);
+  transform-origin: 0 50%;
+}
+
+.rail-track {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.rail-track > .project-card { flex: 0 0 min(360px, 82vw); }
+
+/* Desktop: o bloco é alto e o painel fica preso na tela enquanto a faixa anda para o lado */
+.rail-pinned { position: relative; }
+
+.rail-pinned.is-pinned .rail-sticky {
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* A altura da tela; se o conteúdo for maior, cresce (e o top negativo do JS o prende pela base) */
+  min-height: 100vh;
+  /* Espaço da navbar flutuante */
+  padding-top: 72px;
+}
+
+.rail-viewport {
+  /* clip (e não hidden): sem rolagem própria, o foco do Tab não "rola" a faixa por baixo do transform */
+  overflow: clip;
+  overflow-clip-margin: 24px;
+  margin: -24px;
+  padding: 24px;
+  /* As pontas da faixa somem num fade em vez de um corte seco */
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 64px), transparent);
+}
+
+.rail-pinned .rail-track {
+  width: max-content;
+  /* Folga no fim: o último card para antes do fade da borda */
+  padding-right: 48px;
+  will-change: transform;
+}
+
+/* Toque / tela estreita: carrossel nativo de arrastar */
+.rail-swipe .rail-track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  margin-inline: -20px;
+  padding: 4px 20px 16px;
+  scrollbar-width: thin;
+}
+
+.rail-swipe .rail-track > .project-card { scroll-snap-align: start; }
+
+/* Telas baixas (notebooks): capa mais baixa para o painel preso caber inteiro, com título e barra */
+@media (max-height: 760px) {
+  .rail-pinned .rail-track .cover { aspect-ratio: 16 / 7; }
+  .rail-pinned.is-pinned .rail-sticky { padding-top: 64px; }
+}
+
+/* Celular: título numa linha; dica e barra na linha de baixo, de ponta a ponta */
+@media (max-width: 600px) {
+  .rail-head { flex-wrap: wrap; row-gap: 8px; }
+  .rail-head-end { width: 100%; justify-content: space-between; }
+  .rail-hint { font-size: 0.8rem; }
+  .rail-progress { flex-basis: 64px; }
+}

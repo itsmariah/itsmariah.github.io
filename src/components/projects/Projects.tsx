@@ -10,6 +10,7 @@ import { prefetchWhenIdle } from '../../utils/prefetch';
 import { FeaturedProject } from './FeaturedProject';
 import type { OriginRect } from './CaseStudy';
 import { ProjectCard } from './ProjectCard';
+import { ProjectRail } from './ProjectRail';
 import { projectCountByTag, useProjectFilter } from './ProjectFilter';
 
 const tags = [...projectCountByTag.keys()];
@@ -51,7 +52,7 @@ export function Projects() {
   useEffect(() => prefetchWhenIdle(loadCaseStudy), []);
 
   // Com filtro ativo, todos os projetos que batem viram cards numa grade só
-  const grid = filter === null ? others : projects.filter((p) => p.tags.includes(filter));
+  const grid = filter === null ? [] : projects.filter((p) => p.tags.includes(filter));
   const count = grid.length;
 
   return (
@@ -92,11 +93,12 @@ export function Projects() {
           </div>
         )}
 
-        <div className="grid-head">
-          {filter === null ? (
-            <h3 className="grid-title">{t.projects.others}</h3>
-          ) : (
-            <>
+        {filter === null ? (
+          // Sem filtro, os outros projetos passam numa faixa horizontal
+          <ProjectRail title={t.projects.others} projects={others} onOpen={open} />
+        ) : (
+          <>
+            <div className="grid-head">
               <p className="grid-title" role="status">
                 {format(count === 1 ? t.projects.showingOne : t.projects.showing, { count, tag: filter })}
               </p>
@@ -104,17 +106,17 @@ export function Projects() {
                 <X size={15} aria-hidden="true" />
                 {t.projects.clearFilter}
               </button>
-            </>
-          )}
-        </div>
+            </div>
 
-        <ul className="projects-grid">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {grid.map((project) => (
-              <ProjectCard key={project.id} project={project} onOpen={() => open(project.id)} />
-            ))}
-          </AnimatePresence>
-        </ul>
+            <ul className="projects-grid">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {grid.map((project) => (
+                  <ProjectCard key={project.id} project={project} onOpen={() => open(project.id)} />
+                ))}
+              </AnimatePresence>
+            </ul>
+          </>
+        )}
 
         <Suspense fallback={null}>
           <AnimatePresence>
