@@ -118,6 +118,15 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 /** Ícone do estilo de cursor em uso: anel, a própria seta em pixel art ou a seta do sistema */
 function CursorIcon({ style }: { style: CursorStyle }) {
   if (style === 'ring') return <CircleDot size={18} aria-hidden="true" />;
-  if (style === 'retro') return <img className="cursor-toggle-pixel" src={RETRO_ARROW} alt="" aria-hidden="true" />;
+  if (style === 'retroPlain') return <img className="cursor-toggle-pixel" src={RETRO_ARROW} alt="" aria-hidden="true" />;
+  if (style === 'retro') {
+    // Com rastro: uma seta "fantasma" apagada atrás da principal
+    return (
+      <span className="cursor-toggle-trail" aria-hidden="true">
+        <img className="cursor-toggle-pixel is-ghost" src={RETRO_ARROW} alt="" />
+        <img className="cursor-toggle-pixel" src={RETRO_ARROW} alt="" />
+      </span>
+    );
+  }
   return <MousePointer2 size={18} aria-hidden="true" />;
 }

@@ -3448,3 +3448,7 @@ main:focus { outline: none; }
   height: 19px;
   image-rendering: pixelated;
 }
+
+/* Ícone do retrô com rastro: seta fantasma deslocada atrás da principal */
+.cursor-toggle-trail { position: relative; display: inline-flex; translate: 2px 0; }
+.cursor-toggle-pixel.is-ghost { position: absolute; left: -5px; top: 2px; opacity: 0.35; }

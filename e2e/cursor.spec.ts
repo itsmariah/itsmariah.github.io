@@ -38,7 +38,7 @@ test.describe('cursor customizado', () => {
     await expect(page.locator('.cursor-toggle')).toBeHidden();
   });
 
-  test('o botão da navbar alterna anel → retrô → sistema e guarda a escolha', async ({ page }, testInfo) => {
+  test('o botão da navbar alterna anel → retrô com rastro → retrô sem rastro → sistema e guarda a escolha', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'só existe com mouse');
     await page.goto('/');
     const toggle = page.locator('.cursor-toggle');
@@ -46,14 +46,22 @@ test.describe('cursor customizado', () => {
 
     // Retrô: seta em pixel art como cursor nativo, mão sobre links e rastro ao mover
     await toggle.click();
-    await expect(page.getByText('Cursor: Retrô')).toBeVisible();
-    await expect(toggle).toHaveAccessibleName('Estilo do cursor: Retrô. Clique para trocar');
+    await expect(page.getByText('Cursor: Retrô com rastro')).toBeVisible();
+    await expect(toggle).toHaveAccessibleName('Estilo do cursor: Retrô com rastro. Clique para trocar');
     await expect(html(page)).toHaveClass(/has-retro-cursor/);
     await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
     await expect(page.locator('body')).toHaveCSS('cursor', /url\("data:image\/svg\+xml/);
     await expect(toggle).toHaveCSS('cursor', /url\(.*\) 11 0, pointer/);
     for (let i = 0; i < 12; i++) await page.mouse.move(200 + i * 25, 400);
     await expect(page.locator('.retro-trail')).toHaveCount(6);
+
+    // Retrô sem rastro: mesma seta, nenhum fantasma
+    await toggle.click();
+    await expect(toggle).toHaveAccessibleName('Estilo do cursor: Retrô sem rastro. Clique para trocar');
+    await expect(html(page)).toHaveClass(/has-retro-cursor/);
+    await expect(page.locator('.retro-trail')).toHaveCount(0);
+    for (let i = 0; i < 6; i++) await page.mouse.move(400 + i * 25, 420);
+    await expect(page.locator('.retro-trail')).toHaveCount(0);
 
     // Sistema: nada customizado
     await toggle.click();
@@ -85,19 +93,30 @@ test.describe('cursor customizado', () => {
       await expect(ring(page)).toHaveAttribute('data-state', 'hidden');
     });
 
-    test('o botão alterna só entre retrô (sem rastro) e sistema', async ({ page }, testInfo) => {
+    test('o botão alterna só entre retrô sem rastro e sistema', async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'só existe com mouse');
       await page.goto('/');
       const toggle = page.locator('.cursor-toggle');
       await expect(toggle).toHaveAccessibleName('Estilo do cursor: Padrão do sistema. Clique para trocar');
       await toggle.click();
-      await expect(toggle).toHaveAccessibleName('Estilo do cursor: Retrô. Clique para trocar');
+      await expect(toggle).toHaveAccessibleName('Estilo do cursor: Retrô sem rastro. Clique para trocar');
       await expect(html(page)).toHaveClass(/has-retro-cursor/);
       await page.mouse.move(300, 300);
       await page.mouse.move(400, 400);
       await expect(page.locator('.retro-trail')).toHaveCount(0);
       await toggle.click();
       await expect(toggle).toHaveAccessibleName('Estilo do cursor: Padrão do sistema. Clique para trocar');
+    });
+
+    test('quem tinha o retrô com rastro salvo fica com o retrô sem rastro', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'só existe com mouse');
+      await page.addInitScript(() => localStorage.setItem('portfolio-cursor', 'retro'));
+      await page.goto('/');
+      await expect(page.locator('.cursor-toggle')).toHaveAccessibleName('Estilo do cursor: Retrô sem rastro. Clique para trocar');
+      await expect(html(page)).toHaveClass(/has-retro-cursor/);
+      await page.mouse.move(300, 300);
+      await page.mouse.move(400, 400);
+      await expect(page.locator('.retro-trail')).toHaveCount(0);
     });
   });
 });

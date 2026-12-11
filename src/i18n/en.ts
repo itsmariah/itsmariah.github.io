@@ -16,7 +16,7 @@ export const en: Dictionary = {
     commandPalette: 'Open command palette',
     cursorStyle: 'Cursor style: {name}. Click to change',
     cursorChanged: 'Cursor: {name}',
-    cursorNames: { ring: 'Ring', retro: 'Retro', native: 'System default' },
+    cursorNames: { ring: 'Ring', retro: 'Retro with trail', retroPlain: 'Retro, no trail', native: 'System default' },
   },
   hero: {
     tag: 'Open to Junior Front-End roles',

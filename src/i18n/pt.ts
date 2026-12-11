@@ -15,7 +15,7 @@ export const pt = {
     commandPalette: 'Abrir paleta de comandos',
     cursorStyle: 'Estilo do cursor: {name}. Clique para trocar',
     cursorChanged: 'Cursor: {name}',
-    cursorNames: { ring: 'Anel', retro: 'Retrô', native: 'Padrão do sistema' },
+    cursorNames: { ring: 'Anel', retro: 'Retrô com rastro', retroPlain: 'Retrô sem rastro', native: 'Padrão do sistema' },
   },
   hero: {
     tag: 'Disponível para vagas Front-End Júnior',

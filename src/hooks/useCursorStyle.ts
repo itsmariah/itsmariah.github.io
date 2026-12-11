@@ -1,7 +1,10 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-export type CursorStyle = 'ring' | 'retro' | 'native';
-const STYLES: CursorStyle[] = ['ring', 'retro', 'native'];
+// 'retro' é o retrô com rastro (o nome ficou o mesmo para quem já tinha a escolha salva)
+export type CursorStyle = 'ring' | 'retro' | 'retroPlain' | 'native';
+const STYLES: CursorStyle[] = ['ring', 'retro', 'retroPlain', 'native'];
+// Os que se movem sozinhos (o anel e o rastro) saem do ciclo com "reduzir movimento"
+const MOVING: CursorStyle[] = ['ring', 'retro'];
 const STORAGE_KEY = 'portfolio-cursor';
 
 const reducedMotionQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,14 +19,15 @@ function storedStyle(): CursorStyle {
 
 let chosen: CursorStyle = storedStyle();
 
-/** Estilos disponíveis: o anel se move sozinho, então sai do ciclo com "reduzir movimento" */
+/** Estilos disponíveis agora */
 function available(): CursorStyle[] {
-  return reducedMotionQuery().matches ? STYLES.filter((s) => s !== 'ring') : STYLES;
+  return reducedMotionQuery().matches ? STYLES.filter((s) => !MOVING.includes(s)) : STYLES;
 }
 
-/** Estilo em uso: o escolhido, ou o nativo se o escolhido não estiver disponível agora */
+/** Estilo em uso: o escolhido ou, se ele não estiver disponível agora, o parente parado dele */
 function current(): CursorStyle {
-  return available().includes(chosen) ? chosen : 'native';
+  if (available().includes(chosen)) return chosen;
+  return chosen === 'retro' ? 'retroPlain' : 'native';
 }
 
 // Store mínima, como a do tema: o botão da navbar troca e o cursor se atualiza

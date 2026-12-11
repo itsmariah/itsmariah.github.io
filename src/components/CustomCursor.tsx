@@ -23,7 +23,8 @@ type CursorState = 'hidden' | 'default' | 'link' | 'label';
  * nativo. Tudo é feito direto no DOM, num requestAnimationFrame, sem re-renderizar o React.
  *
  * O estilo vem do botão da navbar (useCursorStyle): "ring" é o anel acima; "retro" troca o
- * cursor nativo por uma seta e uma mão em pixel art, com rastro do ponteiro; "native" não faz nada.
+ * cursor nativo por uma seta e uma mão em pixel art, com rastro do ponteiro; "retroPlain" é o
+ * mesmo sem o rastro; "native" não faz nada.
  */
 export function CustomCursor() {
   const { style } = useCursorStyle();
@@ -164,11 +165,11 @@ export function CustomCursor() {
       };
     };
 
-    /** Retrô: o cursor é nativo (imagens no CSS); o rastro só existe sem "reduzir movimento" */
-    const startRetro = () => {
+    /** Retrô: o cursor é nativo (imagens no CSS); o rastro é opcional e nunca com "reduzir movimento" */
+    const startRetro = (trail: boolean) => {
       Object.entries(RETRO_CURSOR_VARS).forEach(([name, value]) => html.style.setProperty(name, value));
       html.classList.add('has-retro-cursor');
-      const stopTrail = reducedMotion.matches ? undefined : startPointerTrail();
+      const stopTrail = trail && !reducedMotion.matches ? startPointerTrail() : undefined;
       return () => {
         stopTrail?.();
         html.classList.remove('has-retro-cursor');
@@ -183,7 +184,7 @@ export function CustomCursor() {
       if (!finePointer.matches) return;
       // O anel se move sozinho: com "reduzir movimento", fica o nativo (useCursorStyle já não o oferece)
       if (style === 'ring' && !reducedMotion.matches) stop = start();
-      else if (style === 'retro') stop = startRetro();
+      else if (style === 'retro' || style === 'retroPlain') stop = startRetro(style === 'retro');
     };
 
     sync();
