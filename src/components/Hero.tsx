@@ -3,6 +3,7 @@ import { ArrowRight, Download, Mail } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { profile } from '../data/profile';
 import { useNameDock } from '../hooks/useNameDock';
+import { useScramble } from '../hooks/useScramble';
 import { GitHubIcon, LinkedInIcon } from './Icons';
 import { HeroPortrait } from './hero/HeroPortrait';
 import { MagneticLink } from './hero/MagneticLink';
@@ -38,6 +39,8 @@ export function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   useNameDock(nameRef, titleRef);
+  // As letras se "decodificam" na entrada e de novo ao passar o mouse ou tocar no nome
+  useScramble(nameRef, '.hero-letter');
 
   return (
     <header className="hero">

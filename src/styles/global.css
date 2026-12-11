@@ -582,6 +582,7 @@ ul { list-style: none; }
 .hero-name-word { display: inline-block; white-space: nowrap; }
 
 .hero-letter {
+  position: relative;
   display: inline-block;
   animation: letter-in 0.8s var(--ease) backwards;
   animation-delay: calc(120ms + var(--ci) * 40ms);
@@ -596,6 +597,19 @@ ul { list-style: none; }
 /* Detalhe para quem passa o mouse: a letra pula e ganha cor */
 @media (hover: hover) {
   .hero-letter:hover { transform: translateY(-0.08em); color: var(--accent-text); }
+}
+
+/* Decodificação (useScramble): a letra real some, mas continua ocupando o espaço,
+   e o caractere aleatório é desenhado por cima — o nome não muda de largura */
+.hero-letter[data-glyph] { color: transparent; }
+
+.hero-letter[data-glyph]::after {
+  content: attr(data-glyph);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
 }
 
 .hero-role {
