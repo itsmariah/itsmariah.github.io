@@ -51,7 +51,7 @@ test.describe('cursor customizado', () => {
     await expect(html(page)).toHaveClass(/has-retro-cursor/);
     await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
     await expect(page.locator('body')).toHaveCSS('cursor', /url\("data:image\/svg\+xml/);
-    await expect(toggle).toHaveCSS('cursor', /url\(.*\) 11 0, pointer/);
+    await expect(toggle).toHaveCSS('cursor', /url\(.*\) 8 0, pointer/);
     for (let i = 0; i < 12; i++) await page.mouse.move(200 + i * 25, 400);
     await expect(page.locator('.retro-trail')).toHaveCount(6);
 

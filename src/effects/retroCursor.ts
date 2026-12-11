@@ -48,8 +48,8 @@ const HAND = [
   '    ########  ',
 ];
 
-// Cada pixel do desenho vira um quadrado de 2×2 na tela
-const SCALE = 2;
+// Cada pixel do desenho vira um quadrado de 1,5×1,5 na tela (nítido em telas de alta densidade)
+const SCALE = 1.5;
 
 function pixelSvg(rows: string[]) {
   const width = Math.max(...rows.map((row) => row.length));
@@ -61,7 +61,7 @@ function pixelSvg(rows: string[]) {
     });
   });
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width * SCALE}" height="${rows.length * SCALE}" ` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width * SCALE)}" height="${Math.round(rows.length * SCALE)}" ` +
     `viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges">${rects.join('')}</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
@@ -72,7 +72,7 @@ export const RETRO_HAND = pixelSvg(HAND);
 /** Valores do `cursor` no CSS: imagem, ponto ativo (ponta da seta / ponta do dedo) e reserva */
 export const RETRO_CURSOR_VARS = {
   '--retro-arrow': `url("${RETRO_ARROW}") 0 0, auto`,
-  '--retro-hand': `url("${RETRO_HAND}") ${5 * SCALE + 1} 0, pointer`,
+  '--retro-hand': `url("${RETRO_HAND}") ${Math.round(5.5 * SCALE)} 0, pointer`,
 };
 
 // Quantas cópias formam o rastro e de quantos quadros de atraso fica cada uma
