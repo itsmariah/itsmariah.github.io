@@ -1340,6 +1340,17 @@ ul { list-style: none; }
 .frame-app .frame-screen img { height: 100%; }
 .frame-app .frame-screen img { width: auto; aspect-ratio: 402 / 632; object-fit: cover; }
 
+/* Parallax das capas (ProjectCover.tsx): a moldura sobe do fundo da capa e depois a captura
+   desliza dentro dela. A captura cresce só para baixo (origem no topo), deixando sobra para o
+   deslize nunca mostrar a borda de baixo */
+.cover[data-parallax] .frame { translate: 0 var(--cover-rise, 0%); }
+.cover[data-parallax] .frame-screen { overflow: hidden; }
+.cover[data-parallax] .frame-screen img {
+  translate: 0 var(--cover-drift, 0%);
+  scale: 1.08;
+  transform-origin: top;
+}
+
 /* Prévia no hover: imagens da galeria empilhadas sobre a capa, trocando por opacidade */
 .frame-screen .cover-preview {
   position: absolute;

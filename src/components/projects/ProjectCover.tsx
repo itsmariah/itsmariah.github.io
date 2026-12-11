@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
 
@@ -71,8 +71,26 @@ export function ProjectCover({ project, playing = false, sizes }: ProjectCoverPr
     };
   }, [playing, canPreview, project.images.length]);
 
+  // Parallax em duas camadas, ligado à rolagem: a moldura sobe do fundo da capa até o lugar
+  // enquanto a capa chega ao meio da tela; dali em diante, é a captura dentro dela que desliza
+  // para cima, mais devagar que a página. No meio da tela, a capa fica exatamente como sem efeito. Usa `translate` (e não `transform`) para não brigar com o
+  // hover nem com a animação de layout que leva a moldura até o modal
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const rise = useTransform(scrollYProgress, [0, 0.5], ['12%', '0%']);
+  const drift = useTransform(scrollYProgress, [0.5, 1], ['0%', '-6%']);
+  const parallax = Boolean(cover) && !reduceMotion;
+
   return (
-    <div className="cover" style={{ '--project-accent': project.accent } as CSSProperties}>
+    <m.div
+      ref={ref}
+      className="cover"
+      data-parallax={parallax || undefined}
+      style={{
+        '--project-accent': project.accent,
+        ...(parallax && { '--cover-rise': rise, '--cover-drift': drift }),
+      } as CSSProperties}
+    >
       {cover ? (
         <Frame project={project}>
           <img
@@ -106,6 +124,6 @@ export function ProjectCover({ project, playing = false, sizes }: ProjectCoverPr
           ))}
         </span>
       )}
-    </div>
+    </m.div>
   );
 }
