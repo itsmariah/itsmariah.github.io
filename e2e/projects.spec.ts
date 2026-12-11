@@ -46,6 +46,23 @@ test.describe('projetos', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test('"Próximo estudo de caso" troca o estudo pela cortina, sem criar histórico', async ({ page }) => {
+    await page.goto('/#projeto/skillupdev/estudo');
+    await expect(caseStudy(page).getByRole('heading', { level: 1, name: 'SkillUp Dev' })).toBeVisible();
+
+    await caseStudy(page).getByRole('button', { name: /Próximo estudo de caso/ }).click();
+    await expect(caseStudy(page).getByRole('heading', { level: 1, name: 'GeldTrack' })).toBeVisible();
+    await expect(page).toHaveURL(/#projeto\/geldtrack\/estudo$/);
+    await expect(page.locator('.case-curtain')).toHaveCount(0);
+    // O botão clicado sumiu com o conteúdo antigo: o foco vai para o diálogo, que anuncia o novo título
+    await expect(caseStudy(page)).toBeFocused();
+
+    // Esc volta ao resumo do projeto novo
+    await page.keyboard.press('Escape');
+    await expect(summary(page)).toBeVisible();
+    await expect(summary(page).getByRole('heading', { name: 'GeldTrack' })).toBeVisible();
+  });
+
   test('a página própria do estudo de caso tem a prévia dele e abre o estudo', async ({ page }) => {
     await page.goto('/projetos/papele/');
 

@@ -1,6 +1,7 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, X } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useIsPresent, useReducedMotion, type Variants } from 'motion/react';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
 import { useCopyText } from '../../hooks/useClipboard';
@@ -15,6 +16,20 @@ export type OriginRect = Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'>;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const FULL = 'inset(0px 0px 0px 0px round 0px)';
+
+// Cortina do "próximo estudo": sobe de baixo cobrindo a tela, o conteúdo troca por baixo dela
+// e ela sai pelo topo. O nome do próximo projeto acompanha, entrando por baixo e saindo por cima
+const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
+const curtainVariants: Variants = {
+  hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
+  covering: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.6, ease: CURTAIN_EASE } },
+  leaving: { clipPath: 'inset(0% 0% 100% 0%)', transition: { duration: 0.65, ease: CURTAIN_EASE, delay: 0.45 } },
+};
+const curtainTextVariants: Variants = {
+  hidden: { opacity: 0, y: 48 },
+  covering: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2, ease: EASE } },
+  leaving: { opacity: 0, y: -40, transition: { duration: 0.45, delay: 0.4, ease: CURTAIN_EASE } },
+};
 
 function clipFrom(rect: OriginRect) {
   const right = window.innerWidth - rect.right;
@@ -52,6 +67,10 @@ export function CaseStudy({ project, origin, next, onNext, onBack, onClose }: Ca
   const dialogRef = useRef<HTMLDivElement>(null);
   const copyText = useCopyText();
   const reduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
+  // Próximo projeto a caminho (cortina na tela) e se o conteúdo atual chegou por ela
+  const [curtain, setCurtain] = useState<Project | null>(null);
+  const [arriving, setArriving] = useState(false);
   // Esc desfaz uma camada: volta ao resumo
   useModal(dialogRef, onBack);
 
@@ -59,10 +78,26 @@ export function CaseStudy({ project, origin, next, onNext, onBack, onClose }: Ca
   const c = t.projects.caseStudy;
   const titleId = 'case-title';
 
-  // Ao trocar de projeto ("próximo"), volta ao topo da página
+  // Ao trocar de projeto ("próximo"), volta ao topo da página e põe o foco no diálogo:
+  // o botão clicado some com o conteúdo antigo, e o leitor de tela anuncia o novo título
   useEffect(() => {
     dialogRef.current?.scrollTo({ top: 0 });
+    dialogRef.current?.focus({ preventScroll: true });
   }, [project.id]);
+
+  const goNext = () => {
+    if (reduceMotion) onNext();
+    else setCurtain(next);
+  };
+
+  // Cortina cobriu a tela: troca o estudo por baixo dela e a manda embora.
+  // Se o estudo foi fechado no meio do caminho (Esc), não reabre outro
+  const onCurtainDone = (definition: unknown) => {
+    if (definition !== 'covering' || !isPresent) return;
+    setArriving(true);
+    onNext();
+    setCurtain(null);
+  };
 
   // Título da aba com o nome do projeto enquanto a página está aberta
   useEffect(() => {
@@ -122,7 +157,7 @@ export function CaseStudy({ project, origin, next, onNext, onBack, onClose }: Ca
       {/* O conteúdo troca com um fade quando se navega para o próximo estudo */}
       <m.article
         key={project.id}
-        className="container case-content"
+        className={`container case-content${arriving ? ' is-arriving' : ''}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0.45, delay: expand ? 0.25 : 0 } }}
       >
@@ -215,7 +250,7 @@ export function CaseStudy({ project, origin, next, onNext, onBack, onClose }: Ca
         </CaseSection>
 
         {next.id !== project.id && (
-          <button type="button" className="case-next" onClick={onNext}>
+          <button type="button" className="case-next" onClick={goNext}>
             <span className="case-next-label">{c.next}</span>
             <span className="case-next-name">
               {next.name}
@@ -224,6 +259,31 @@ export function CaseStudy({ project, origin, next, onNext, onBack, onClose }: Ca
           </button>
         )}
       </m.article>
+
+      {/* No body, fora da rolagem do estudo: um transform no .case (entrada em fade) faria a cortina rolar junto */}
+      {createPortal(
+        <AnimatePresence>
+          {curtain && (
+            <m.div
+              key="curtain"
+              className="case-curtain"
+              style={{ '--project-accent': curtain.accent } as CSSProperties}
+              aria-hidden="true"
+              variants={curtainVariants}
+              initial="hidden"
+              animate="covering"
+              exit="leaving"
+              onAnimationComplete={onCurtainDone}
+            >
+              <m.div className="case-curtain-inner" variants={curtainTextVariants}>
+                <span className="case-curtain-label">{c.next}</span>
+                <span className="case-curtain-name">{curtain.name}</span>
+              </m.div>
+            </m.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </m.div>
   );
 }

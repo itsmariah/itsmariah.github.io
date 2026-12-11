@@ -2917,6 +2917,62 @@ main:focus { outline: none; }
 
 .case-next:hover .case-next-name svg { transform: translateX(8px); }
 
+/* Cortina que leva ao próximo estudo: cobre a tela na cor do projeto seguinte */
+.case-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(900px 520px at 20% 110%, color-mix(in srgb, #fff 16%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--project-accent), color-mix(in srgb, var(--project-accent) 45%, #000));
+  color: #fff;
+}
+
+.case-curtain-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.case-curtain-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.case-curtain-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 9vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+/* Estudo que chegou pela cortina: o cabeçalho sobe em sequência enquanto ela sai */
+.case-content.is-arriving .case-hero > *,
+.case-content.is-arriving .case-gallery {
+  animation: case-rise 0.7s var(--ease) both;
+  animation-delay: 0.6s;
+}
+
+.case-content.is-arriving .case-hero > :nth-child(2) { animation-delay: 0.67s; }
+.case-content.is-arriving .case-hero > :nth-child(3) { animation-delay: 0.74s; }
+.case-content.is-arriving .case-hero > :nth-child(4) { animation-delay: 0.81s; }
+.case-content.is-arriving .case-hero > :nth-child(5) { animation-delay: 0.88s; }
+.case-content.is-arriving .case-hero > :nth-child(6) { animation-delay: 0.95s; }
+.case-content.is-arriving .case-gallery { animation-delay: 1.02s; }
+
+@keyframes case-rise {
+  from { opacity: 0; translate: 0 28px; }
+}
+
 /* Selo "Estudo de caso" nos cards */
 .badge-case {
   background: color-mix(in srgb, var(--accent-3) 14%, transparent);
