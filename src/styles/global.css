@@ -3229,8 +3229,8 @@ main:focus { outline: none; }
 .cursor-dot::before {
   content: '';
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #fff;
   translate: -50% -50%;
@@ -3242,8 +3242,8 @@ main:focus { outline: none; }
 
 .cursor-ring-shape {
   position: absolute;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border: 1.5px solid #fff;
   border-radius: 50%;
   translate: -50% -50%;
@@ -3256,8 +3256,8 @@ main:focus { outline: none; }
 }
 
 .cursor-ring[data-state="link"] .cursor-ring-shape {
-  width: 58px;
-  height: 58px;
+  width: 46px;
+  height: 46px;
   background-color: color-mix(in srgb, #fff 12%, transparent);
 }
 
@@ -3267,8 +3267,8 @@ main:focus { outline: none; }
 .cursor-ring[data-state="label"] { mix-blend-mode: normal; }
 
 .cursor-ring[data-state="label"] .cursor-ring-shape {
-  width: 96px;
-  height: 96px;
+  width: 82px;
+  height: 82px;
   border-color: transparent;
   background-color: var(--accent);
   box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent);
@@ -3276,10 +3276,10 @@ main:focus { outline: none; }
 
 .cursor-label {
   position: absolute;
-  width: 80px;
+  width: 68px;
   translate: -50% -50%;
   color: #fff;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
