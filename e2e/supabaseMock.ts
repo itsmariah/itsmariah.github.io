@@ -46,6 +46,19 @@ export const publishedRecaps = [
   },
 ];
 
+export const duolingoSnapshots = () => [
+  {
+    snapshot_date: isoDaysAgo(0), username: 'itsM4riah', streak: 205, streak_start: '2026-06-22', total_xp: 37358, fetched_at: new Date().toISOString(),
+    courses: [
+      { id: 'DUOLINGO_FR_PT', title: 'French', language: 'fr', xp: 18014 },
+      { id: 'DUOLINGO_EN_PT', title: 'English', language: 'en', xp: 11777 },
+      { id: 'DUOLINGO_DE_PT', title: 'German', language: 'de', xp: 7567 },
+    ],
+  },
+  { snapshot_date: isoDaysAgo(1), username: 'itsM4riah', streak: 204, streak_start: '2026-06-22', total_xp: 37290, fetched_at: new Date().toISOString(), courses: [] },
+  { snapshot_date: isoDaysAgo(2), username: 'itsM4riah', streak: 203, streak_start: '2026-06-22', total_xp: 37200, fetched_at: new Date().toISOString(), courses: [] },
+];
+
 const table = (request: Request) => new URL(request.url()).pathname.replace('/rest/v1/', '');
 
 /** Site público: responde às três leituras da seção e anota o que foi pedido */
@@ -55,7 +68,9 @@ export async function mockPublicSupabase(page: Page) {
     const request = route.request();
     requests.push(request);
     if (request.method() !== 'GET') return route.fulfill({ status: 401, json: { code: '42501', message: 'permission denied' } });
-    const body = { activity_categories: categories, learning_activities: publicActivities(), monthly_recaps: publishedRecaps }[table(request)];
+    const body = {
+      activity_categories: categories, learning_activities: publicActivities(), monthly_recaps: publishedRecaps, duolingo_snapshots: duolingoSnapshots(),
+    }[table(request)];
     return route.fulfill({ json: body ?? [] });
   });
   return requests;

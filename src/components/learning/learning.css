@@ -12,6 +12,7 @@
    que o celular) esticaria a página em vez de rolar dentro da própria caixa */
 .lj-content > *,
 .lj-activity,
+.lj-duo-grid > *,
 .lj-activity-grid > * { min-width: 0; }
 
 @keyframes lj-fade-in {
@@ -306,6 +307,77 @@ button.lj-cell:focus-visible { outline: 2px solid var(--text); outline-offset: 1
   from { transform: scaleX(0); }
 }
 
+/* ── Duolingo (dados automáticos, à parte do registro manual) ── */
+.lj-source-badge.is-auto {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* No claro, o verde de sucesso fica abaixo de 4,5:1 sobre o fundo esverdeado do selo */
+[data-theme="light"] .lj-source-badge.is-auto { color: #166534; }
+
+.lj-duo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.lj-duo-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+}
+
+.lj-duo-streak { display: inline-flex; align-items: center; gap: 8px; }
+.lj-duo-streak svg { color: var(--accent-2); }
+
+.lj-duo-daily { margin-top: 28px; }
+
+.lj-duo-bars-wrap { position: relative; padding-top: 4px; }
+
+.lj-duo-bars {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  height: 96px;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.lj-duo-bar { position: relative; height: 100%; display: flex; align-items: flex-end; }
+
+.lj-duo-bar span[aria-hidden] {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: lj-rise 0.7s var(--ease) both;
+}
+
+.lj-duo-bar:hover span[aria-hidden] { background: var(--accent-text); }
+
+/* Dia sem foto: um traço discreto no chão, para não parecer zero */
+.lj-duo-bar.is-empty span[aria-hidden] {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.lj-duo-tooltip { top: 0; }
+.lj-duo-tooltip.is-start { translate: -12px calc(-100% - 8px); }
+.lj-duo-tooltip.is-end { translate: calc(-100% + 12px) calc(-100% - 8px); }
+
+@keyframes lj-rise {
+  from { transform: scaleY(0); }
+}
+
+.lj-duo-updated { margin-top: 18px; font-size: 0.8rem; color: var(--text-subtle); }
+.lj-duo-stale { color: var(--warning); }
+
 /* ── Retrospectiva ── */
 .lj-recap {
   position: relative;
@@ -456,6 +528,7 @@ button.lj-cell:focus-visible { outline: 2px solid var(--text); outline-offset: 1
   .lj-stat:nth-child(3) { padding-left: 0; border-left: 0; }
   .lj-stat:nth-child(n+3) { border-top: 1px solid var(--border); }
   .lj-activity-grid { grid-template-columns: 1fr; }
+  .lj-duo-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {

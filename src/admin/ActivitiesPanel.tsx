@@ -7,6 +7,7 @@ import { certificateById, projectById } from '../learning/references';
 import type { Activity, ActivityCategory } from '../learning/types';
 import { ActivityForm } from './ActivityForm';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DuolingoStatus } from './DuolingoStatus';
 import { useFeedback } from './Feedback';
 
 type Load = 'loading' | 'ready' | 'error';
@@ -76,6 +77,8 @@ export function ActivitiesPanel() {
           </button>
         )}
       </div>
+
+      <DuolingoStatus />
 
       {editing !== null && (
         <ActivityForm

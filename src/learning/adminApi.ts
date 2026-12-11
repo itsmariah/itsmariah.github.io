@@ -133,3 +133,19 @@ export async function deleteRecap(id: string) {
   if (error) throw error;
   if (!data?.length) throw { code: '42501' };
 }
+
+// ── Duolingo ──
+
+export interface DuolingoSyncStatus {
+  ok: boolean;
+  message: string | null;
+  ran_at: string;
+}
+
+/** Resultado da última busca automática no Duolingo (null se ainda não rodou ou a tabela não existe) */
+export async function getDuolingoSyncStatus(): Promise<DuolingoSyncStatus | null> {
+  const db = await getAdminClient();
+  const { data, error } = await db.from('duolingo_sync_log').select('ok, message, ran_at').order('ran_at', { ascending: false }).limit(1).maybeSingle();
+  if (error) return null;
+  return data as DuolingoSyncStatus | null;
+}

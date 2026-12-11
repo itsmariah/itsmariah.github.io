@@ -50,6 +50,17 @@ Em **Project Settings → API Keys**, copie a **URL do projeto** e a chave **pub
 
 O próximo deploy (push na main ou **Actions → Deploy to GitHub Pages → Run workflow**) já sai ligado ao banco. Esses dois valores são públicos por natureza (vão para o navegador), por isso ficam em *Variables*, não em *Secrets*.
 
+## Duolingo (opcional)
+
+No SQL Editor, rode **nesta ordem** o conteúdo de:
+
+1. `supabase/migrations/20261211000000_duolingo.sql` (tabelas e permissões);
+2. `supabase/migrations/20261211000100_duolingo_schedule.sql` (liga as extensões `http` e `pg_cron`, agenda a busca e já faz a primeira).
+
+Para conferir: em **Table Editor → duolingo_snapshots** deve aparecer uma linha com a sua ofensiva e o seu XP. Em **Integrations → Cron** (ou `select * from cron.job;`) deve aparecer o job `duolingo-sync`. O perfil do Duolingo precisa estar público.
+
+Para buscar na hora, fora do horário agendado: `select public.duolingo_fetch('itsm4riah');`.
+
 ## Uso do painel
 
 - Endereço: `https://itsmariah.github.io/admin/` (fora do Google, do sitemap e das métricas).

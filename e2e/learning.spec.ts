@@ -14,7 +14,7 @@ test.describe('Learning Journey (site público)', () => {
   test('mostra calendário, números e retrospectiva a partir do banco', async ({ page }) => {
     await openSection(page);
     const s = section(page);
-    await expect(s.getByText('Registro manual')).toBeVisible();
+    await expect(s.getByText('Registro manual', { exact: true })).toBeVisible();
     await expect(s.getByRole('link', { name: /contribuições no github/i })).toHaveAttribute('href', 'https://github.com/itsmariah');
     await expect(s.getByRole('grid', { name: /últimos 12 meses/i })).toBeVisible();
     await expect(s.locator('.lj-stat').first()).toContainText('4');
@@ -27,6 +27,17 @@ test.describe('Learning Journey (site público)', () => {
     await expect(s.getByRole('heading', { name: 'Novembro: dados de verdade' })).toBeVisible();
     await s.getByRole('navigation', { name: 'Retrospectivas anteriores' }).getByRole('button', { name: /outubro: python/i }).click();
     await expect(s.getByRole('heading', { name: 'Outubro: Python' })).toBeVisible();
+  });
+
+  test('Duolingo aparece à parte do registro manual, com ofensiva, idiomas e XP por dia', async ({ page }) => {
+    await openSection(page);
+    const duo = section(page).locator('.lj-duo');
+    await expect(duo.getByRole('heading', { name: 'Duolingo' })).toBeVisible();
+    await expect(duo.getByText('Automático')).toBeVisible();
+    await expect(duo.getByText('205 dias')).toBeVisible();
+    await expect(duo.getByText('Francês')).toBeVisible();
+    await expect(duo.getByText(/^68 XP em/)).toBeAttached();
+    await expect(duo.getByText(/^90 XP em/)).toBeAttached();
   });
 
   test('pede só colunas públicas, só retrospectivas publicadas e só com a chave pública', async ({ page }) => {

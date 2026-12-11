@@ -113,6 +113,12 @@
 
 .admin-panel-head .admin-muted { margin-top: 4px; }
 
+/* Resultado da última busca no Duolingo */
+.admin-sync { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+.admin-sync svg { flex-shrink: 0; margin-top: 3px; }
+.admin-sync.is-ok svg { color: var(--success); }
+.admin-sync.is-error { color: var(--danger); }
+
 /* ── Formulários ── */
 .admin-form { display: grid; gap: 18px; scroll-margin-top: 24px; }
 

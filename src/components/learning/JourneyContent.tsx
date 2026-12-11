@@ -5,11 +5,12 @@ import { fetchJourney, type JourneyData } from '../../learning/publicApi';
 import { isSupabaseConfigured } from '../../learning/supabase';
 import { todayIso } from '../../learning/validation';
 import { ActivityOverview } from './ActivityOverview';
+import { DuolingoOverview } from './DuolingoOverview';
 import { JourneySkeleton } from './JourneySkeleton';
 import { RecapShowcase } from './RecapShowcase';
 import './learning.css';
 
-const EMPTY: JourneyData = { categories: [], activities: [], recaps: [] };
+const EMPTY: JourneyData = { categories: [], activities: [], recaps: [], duolingo: [] };
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: JourneyData };
 
@@ -46,10 +47,11 @@ export default function JourneyContent() {
     );
   }
 
-  const { activities, categories, recaps } = state.data;
+  const { activities, categories, recaps, duolingo } = state.data;
   return (
     <div className="lj-content">
       <ActivityOverview activities={activities} categories={categories} today={today} />
+      <DuolingoOverview snapshots={duolingo} today={today} />
       <RecapShowcase recaps={recaps} />
     </div>
   );

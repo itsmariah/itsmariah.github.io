@@ -54,3 +54,23 @@ export interface Recap extends PublicRecap {
 }
 
 export type RecapInput = Omit<Recap, 'id' | 'published_at' | 'created_at' | 'updated_at'>;
+
+/** Foto diária do perfil público do Duolingo (tabela duolingo_snapshots, preenchida pelo agendador) */
+export interface DuolingoCourse {
+  id: string;
+  title: string;
+  /** Código do idioma estudado (en, fr, de…) */
+  language: string;
+  xp: number;
+}
+
+export interface DuolingoSnapshot {
+  /** AAAA-MM-DD, no horário de Brasília */
+  snapshot_date: string;
+  username: string;
+  streak: number;
+  streak_start: string | null;
+  total_xp: number;
+  courses: DuolingoCourse[];
+  fetched_at: string;
+}

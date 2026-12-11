@@ -50,6 +50,17 @@ As categorias ficam na tabela `activity_categories` (slug + rótulo em PT e EN +
 
 O calendário mostra só o que é registrado à mão no painel. Ele é rotulado como "registro manual" e aponta para o perfil do GitHub em um link separado; commits do GitHub nunca são somados às atividades.
 
+## Duolingo (busca automática)
+
+O Duolingo não tem API oficial. O perfil público é lido de um endereço interno do app (`/2017-06-30/users?username=`), que pode mudar sem aviso.
+
+- **Onde roda:** dentro do próprio Supabase. A extensão `pg_cron` agenda a função `duolingo_fetch()` a cada 3 horas (a última às 23h55 de Brasília), e a extensão `http` faz a requisição. Não há servidor nem chave extra, e o navegador do visitante nunca fala com o Duolingo.
+- **O que é guardado:** só ofensiva, data de início da ofensiva, XP total e, por idioma, código, título e XP, numa linha por dia (`duolingo_snapshots`). O resto da resposta (telefone, e-mail verificado e outros dados do perfil) é descartado.
+- **XP por dia:** é a diferença entre o XP total de um dia e o do dia anterior. Como o perfil público não tem histórico, os valores só existem a partir do primeiro dia de busca.
+- **Falhas:** cada busca fica registrada em `duolingo_sync_log` (só a admin lê, e o painel mostra a última). Se o endereço parar de funcionar, o site continua mostrando a última foto boa e avisa quando ela tem mais de 2 dias.
+- **Separação:** o bloco é rotulado "Automático" e não soma nada ao calendário do registro manual.
+- **Testes:** `20261211000000_duolingo.sql` é testado no PGlite. `20261211000100_duolingo_schedule.sql` depende de extensões que só existem no Supabase e é pulado nos testes (marcador `-- test: skip`).
+
 ## Idioma do conteúdo
 
 A interface pública é bilíngue, como o resto do site. O conteúdo das atividades e retrospectivas é escrito em um idioma só (o que você usar no painel). O painel é só em português.

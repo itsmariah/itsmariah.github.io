@@ -50,7 +50,10 @@ beforeAll(async () => {
     insert into auth.users values ('${ADMIN}'), ('${OTHER}');
   `);
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
-    await db.exec(readFileSync(join(MIGRATIONS, file), 'utf-8'));
+    const sql = readFileSync(join(MIGRATIONS, file), 'utf-8');
+    // Migrações marcadas dependem de extensões que só existem no Supabase (http, pg_cron)
+    if (sql.startsWith('-- test: skip')) continue;
+    await db.exec(sql);
   }
   await db.exec(`insert into public.admins (user_id) values ('${ADMIN}');`);
 }, 60_000);
@@ -160,5 +163,49 @@ describe('retrospectivas', () => {
     expect(rows[0].published_at).toBeNull();
     expect((await anon('select id from public.monthly_recaps')).rows).toHaveLength(0);
     expect((await admin(`delete from public.monthly_recaps where id = '${id}'`)).affected).toBe(1);
+  });
+});
+
+describe('duolingo', () => {
+  // Formato real da resposta de /2017-06-30/users (resumido), com campos que NÃO devem ser guardados
+  const response = (totalXp: number, streak = 205) => JSON.stringify({
+    users: [{
+      id: 1, username: 'itsM4riah', streak, totalXp, hasPhoneNumber: true, emailVerified: true,
+      streakData: { currentStreak: { length: streak, startDate: '2026-06-22', endDate: '2026-12-10' } },
+      courses: [
+        { id: 'DUOLINGO_EN_PT', title: 'English', learningLanguage: 'en', fromLanguage: 'pt', xp: 11777, crowns: 9999 },
+        { id: 'DUOLINGO_FR_PT', title: 'French', learningLanguage: 'fr', fromLanguage: 'pt', xp: 18014, crowns: 9999 },
+      ],
+    }],
+  }).replace(/'/g, "''");
+
+  it('guarda só ofensiva, XP e idiomas (ordenados por XP); a última busca do dia substitui a anterior', async () => {
+    await db.exec(`select public.duolingo_store('${response(37000)}'::jsonb, '2026-12-10')`);
+    await db.exec(`select public.duolingo_store('${response(37358)}'::jsonb, '2026-12-10')`);
+    const { rows } = await anon('select snapshot_date::text as day, username, streak, streak_start::text as since, total_xp, courses from public.duolingo_snapshots');
+    expect(rows).toEqual([{
+      day: '2026-12-10', username: 'itsM4riah', streak: 205, since: '2026-06-22', total_xp: 37358,
+      courses: [
+        { id: 'DUOLINGO_FR_PT', title: 'French', language: 'fr', xp: 18014 },
+        { id: 'DUOLINGO_EN_PT', title: 'English', language: 'en', xp: 11777 },
+      ],
+    }]);
+  });
+
+  it('resposta sem usuário é recusada e não apaga a última foto', async () => {
+    await expect(db.exec(`select public.duolingo_store('{"users":[]}'::jsonb, '2026-12-11')`)).rejects.toThrow(/sem usuário/);
+    expect((await anon('select snapshot_date from public.duolingo_snapshots')).rows).toHaveLength(1);
+  });
+
+  it('visitante e conta comum não gravam nem chamam a função; o histórico de buscas é só da admin', async () => {
+    await expect(anon(`select public.duolingo_store('${response(1)}'::jsonb)`)).rejects.toThrow(denied);
+    await expect(other(`select public.duolingo_store('${response(1)}'::jsonb)`)).rejects.toThrow(denied);
+    await expect(admin(`select public.duolingo_store('${response(1)}'::jsonb)`)).rejects.toThrow(denied);
+    await expect(anon(`insert into public.duolingo_snapshots (snapshot_date, username, streak, total_xp) values ('2026-12-12', 'x', 1, 1)`)).rejects.toThrow(denied);
+    await expect(admin(`update public.duolingo_snapshots set streak = 9999`)).rejects.toThrow(denied);
+    await db.exec(`insert into public.duolingo_sync_log (ok, message) values (false, 'Duolingo respondeu HTTP 500')`);
+    await expect(anon('select * from public.duolingo_sync_log')).rejects.toThrow(denied);
+    expect((await other('select * from public.duolingo_sync_log')).rows).toHaveLength(0);
+    expect((await admin('select ok, message from public.duolingo_sync_log')).rows).toEqual([{ ok: false, message: 'Duolingo respondeu HTTP 500' }]);
   });
 });

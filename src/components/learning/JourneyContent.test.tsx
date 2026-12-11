@@ -37,6 +37,16 @@ const data: JourneyData = {
       learned: '', built: '', challenges: 'Tempo.', next_goals: '', project_ids: [], skill_names: [], status: 'published', published_at: '2026-11-01T00:00:00Z',
     },
   ],
+  duolingo: [
+    {
+      snapshot_date: today, username: 'itsM4riah', streak: 205, streak_start: '2026-06-22', total_xp: 37358, fetched_at: new Date().toISOString(),
+      courses: [
+        { id: 'DUOLINGO_FR_PT', title: 'French', language: 'fr', xp: 18014 },
+        { id: 'DUOLINGO_EN_PT', title: 'English', language: 'en', xp: 11777 },
+      ],
+    },
+    { snapshot_date: yesterday, username: 'itsM4riah', streak: 204, streak_start: '2026-06-22', total_xp: 37300, fetched_at: new Date().toISOString(), courses: [] },
+  ],
 };
 
 const renderContent = () => {
@@ -126,8 +136,35 @@ describe('JourneyContent', () => {
     expect(screen.getByRole('heading', { name: 'Desafios' })).toBeInTheDocument();
   });
 
+  it('mostra o Duolingo à parte, como dado automático, com ofensiva, XP, idiomas e XP por dia', async () => {
+    fetchJourney.mockResolvedValue(data);
+    renderContent();
+    const block = (await screen.findByRole('heading', { name: 'Duolingo' })).closest<HTMLElement>('.lj-duo')!;
+    expect(within(block).getByText('Automático')).toBeInTheDocument();
+    expect(within(block).getByText(/não entra no calendário/i)).toBeInTheDocument();
+    expect(within(block).getByText('205 dias')).toBeInTheDocument();
+    expect(within(block).getByText('37.358')).toBeInTheDocument();
+    expect(within(block).getByText('Francês')).toBeInTheDocument();
+    expect(within(block).getByText('18.014 XP')).toBeInTheDocument();
+    expect(within(block).getByRole('link', { name: /perfil no duolingo/i })).toHaveAttribute('href', 'https://www.duolingo.com/profile/itsM4riah');
+    // 37358 - 37300 = 58 XP hoje; os dias anteriores não têm dados
+    const bars = within(block).getByRole('list', { name: /xp feito por dia/i });
+    expect(within(bars).getAllByRole('listitem')).toHaveLength(30);
+    expect(within(bars).getByText(/^58 XP em/)).toBeInTheDocument();
+    expect(within(block).queryByText(/desatualizados/)).not.toBeInTheDocument();
+    // O calendário manual não soma nada do Duolingo
+    expect(screen.getByText('Atividades').nextSibling).toHaveTextContent('3');
+  });
+
+  it('sem fotos do Duolingo, o bloco não aparece', async () => {
+    fetchJourney.mockResolvedValue({ ...data, duolingo: [] });
+    renderContent();
+    await screen.findByRole('heading', { name: 'Atividade de estudo' });
+    expect(screen.queryByRole('heading', { name: 'Duolingo' })).not.toBeInTheDocument();
+  });
+
   it('estados vazios quando ainda não há registros', async () => {
-    fetchJourney.mockResolvedValue({ categories, activities: [], recaps: [] });
+    fetchJourney.mockResolvedValue({ categories, activities: [], recaps: [], duolingo: [] });
     renderContent();
     expect(await screen.findByText('Os registros de estudo começam em breve.')).toBeInTheDocument();
     expect(screen.getByText('A primeira retrospectiva ainda está sendo escrita.')).toBeInTheDocument();

@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   updateRecap: vi.fn(),
   setRecapStatus: vi.fn(),
   deleteRecap: vi.fn(),
+  getDuolingoSyncStatus: vi.fn(),
 }));
 vi.mock('../learning/adminApi', () => api);
 
@@ -53,6 +54,7 @@ beforeEach(() => {
   api.listCategories.mockResolvedValue(categories);
   api.listActivities.mockResolvedValue([activity]);
   api.listRecaps.mockResolvedValue([recap]);
+  api.getDuolingoSyncStatus.mockResolvedValue(null);
 });
 
 describe('acesso ao painel', () => {
@@ -158,6 +160,12 @@ describe('atividades', () => {
     expect(await screen.findByText('Atividade excluída.')).toBeInTheDocument();
     expect(screen.queryByText('Estudei RLS')).not.toBeInTheDocument();
     expect(screen.getByText('Nenhuma atividade registrada ainda.')).toBeInTheDocument();
+  });
+
+  it('mostra quando a última busca no Duolingo falhou', async () => {
+    api.getDuolingoSyncStatus.mockResolvedValue({ ok: false, message: 'Duolingo respondeu HTTP 403', ran_at: '2026-12-10T12:00:00Z' });
+    render(<AdminApp />);
+    expect(await screen.findByText(/a última busca .* falhou: Duolingo respondeu HTTP 403/)).toBeInTheDocument();
   });
 
   it('erro ao carregar oferece tentar de novo', async () => {
