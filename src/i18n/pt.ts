@@ -13,6 +13,9 @@ export const pt = {
     themeToggle: 'Alternar tema',
     language: 'Idioma',
     commandPalette: 'Abrir paleta de comandos',
+    cursorStyle: 'Estilo do cursor: {name}. Clique para trocar',
+    cursorChanged: 'Cursor: {name}',
+    cursorNames: { ring: 'Anel', retro: 'Retrô', native: 'Padrão do sistema' },
   },
   hero: {
     tag: 'Disponível para vagas Front-End Júnior',

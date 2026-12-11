@@ -3409,3 +3409,42 @@ main:focus { outline: none; }
   .rail-hint { font-size: 0.8rem; }
   .rail-progress { flex-basis: 64px; }
 }
+
+/* ══════════════════════════════════════
+   Cursor retrô (effects/retroCursor.ts): seta e mão em pixel art como cursor nativo,
+   mais o rastro do ponteiro. As imagens vêm em --retro-arrow / --retro-hand no html.
+══════════════════════════════════════ */
+.has-retro-cursor,
+.has-retro-cursor * { cursor: var(--retro-arrow) !important; }
+
+.has-retro-cursor :is(a[href], button:not(:disabled), [role="button"], summary, label, [data-cursor]),
+.has-retro-cursor :is(a[href], button:not(:disabled), [role="button"], summary, label, [data-cursor]) * {
+  cursor: var(--retro-hand) !important;
+}
+
+/* Campos de texto mantêm o I-beam nativo */
+.has-retro-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.retro-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Botão de estilo do cursor na navbar: só com mouse */
+.cursor-toggle { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-toggle { display: inline-flex; }
+}
+
+.cursor-toggle-pixel {
+  width: 12px;
+  height: 19px;
+  image-rendering: pixelated;
+}

@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
-import { Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { CircleDot, Menu, Moon, MousePointer2, Search, Sun, X } from 'lucide-react';
 import { m } from 'motion/react';
-import { useI18n, type Lang } from '../i18n/I18nProvider';
+import { format, useI18n, type Lang } from '../i18n/I18nProvider';
 import { SECTIONS, sectionLabel } from '../data/sections';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useScrollFrame, useScrolledPast } from '../hooks/useScroll';
 import { useTheme } from '../hooks/useTheme';
+import { useCursorStyle, type CursorStyle } from '../hooks/useCursorStyle';
+import { RETRO_ARROW } from '../effects/retroCursor';
+import { useToast } from './Toast';
 import { shortcutLabel } from './CommandPalette';
 
 const LANGS: Lang[] = ['pt', 'en'];
@@ -13,6 +16,8 @@ const LANGS: Lang[] = ['pt', 'en'];
 export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
+  const cursor = useCursorStyle();
+  const notify = useToast();
   const scrolled = useScrolledPast(24);
   const active = useActiveSection(SECTIONS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,6 +71,17 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <kbd className="kbd">{shortcutLabel}</kbd>
           </button>
 
+          {/* Só aparece com mouse (CSS): no toque não há cursor */}
+          <button
+            className="icon-btn cursor-toggle"
+            type="button"
+            onClick={() => notify(format(t.nav.cursorChanged, { name: t.nav.cursorNames[cursor.cycle()] }))}
+            aria-label={format(t.nav.cursorStyle, { name: t.nav.cursorNames[cursor.style] })}
+            title={t.nav.cursorNames[cursor.style]}
+          >
+            <CursorIcon style={cursor.style} />
+          </button>
+
           <button className="icon-btn" type="button" onClick={(e) => toggle(e.currentTarget)} aria-label={t.nav.themeToggle}>
             {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
@@ -97,4 +113,11 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
       </div>
     </nav>
   );
+}
+
+/** Ícone do estilo de cursor em uso: anel, a própria seta em pixel art ou a seta do sistema */
+function CursorIcon({ style }: { style: CursorStyle }) {
+  if (style === 'ring') return <CircleDot size={18} aria-hidden="true" />;
+  if (style === 'retro') return <img className="cursor-toggle-pixel" src={RETRO_ARROW} alt="" aria-hidden="true" />;
+  return <MousePointer2 size={18} aria-hidden="true" />;
 }

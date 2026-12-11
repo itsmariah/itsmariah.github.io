@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { RETRO_CURSOR_VARS, startPointerTrail } from '../effects/retroCursor';
+import { useCursorStyle } from '../hooks/useCursorStyle';
 
 // Campos de texto mantêm o cursor nativo (I-beam): o customizado some sobre eles
 const TEXT_FIELD =
@@ -19,8 +21,12 @@ type CursorState = 'hidden' | 'default' | 'link' | 'label';
  *
  * Só liga com mouse (hover + pointer fino) e sem "reduzir movimento"; no resto, fica o cursor
  * nativo. Tudo é feito direto no DOM, num requestAnimationFrame, sem re-renderizar o React.
+ *
+ * O estilo vem do botão da navbar (useCursorStyle): "ring" é o anel acima; "retro" troca o
+ * cursor nativo por uma seta e uma mão em pixel art, com rastro do ponteiro; "native" não faz nada.
  */
 export function CustomCursor() {
+  const { style } = useCursorStyle();
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -158,10 +164,26 @@ export function CustomCursor() {
       };
     };
 
+    /** Retrô: o cursor é nativo (imagens no CSS); o rastro só existe sem "reduzir movimento" */
+    const startRetro = () => {
+      Object.entries(RETRO_CURSOR_VARS).forEach(([name, value]) => html.style.setProperty(name, value));
+      html.classList.add('has-retro-cursor');
+      const stopTrail = reducedMotion.matches ? undefined : startPointerTrail();
+      return () => {
+        stopTrail?.();
+        html.classList.remove('has-retro-cursor');
+        Object.keys(RETRO_CURSOR_VARS).forEach((name) => html.style.removeProperty(name));
+      };
+    };
+
     let stop: (() => void) | undefined;
     const sync = () => {
       stop?.();
-      stop = finePointer.matches && !reducedMotion.matches ? start() : undefined;
+      stop = undefined;
+      if (!finePointer.matches) return;
+      // O anel se move sozinho: com "reduzir movimento", fica o nativo (useCursorStyle já não o oferece)
+      if (style === 'ring' && !reducedMotion.matches) stop = start();
+      else if (style === 'retro') stop = startRetro();
     };
 
     sync();
@@ -172,7 +194,7 @@ export function CustomCursor() {
       reducedMotion.removeEventListener('change', sync);
       stop?.();
     };
-  }, []);
+  }, [style]);
 
   return (
     <>

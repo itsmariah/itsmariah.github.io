@@ -14,6 +14,9 @@ export const en: Dictionary = {
     themeToggle: 'Toggle theme',
     language: 'Language',
     commandPalette: 'Open command palette',
+    cursorStyle: 'Cursor style: {name}. Click to change',
+    cursorChanged: 'Cursor: {name}',
+    cursorNames: { ring: 'Ring', retro: 'Retro', native: 'System default' },
   },
   hero: {
     tag: 'Open to Junior Front-End roles',
