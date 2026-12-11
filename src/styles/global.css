@@ -3183,3 +3183,96 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .footer-giant span { animation: none; }
 }
+
+/* ══════════════════════════════════════
+   Cursor customizado (CustomCursor.tsx): ponto na posição exata e anel que segue com atraso.
+   Só aparece com mouse; a classe no html esconde o cursor nativo enquanto ele está ativo.
+══════════════════════════════════════ */
+.has-custom-cursor,
+.has-custom-cursor * { cursor: none !important; }
+
+/* Campos de texto mantêm o I-beam nativo (o customizado some sobre eles) */
+.has-custom-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [contenteditable="true"]) {
+  cursor: auto !important;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  /* Inverte as cores do que está embaixo: aparece no tema claro e no escuro */
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: opacity 0.25s ease;
+}
+
+.cursor-dot[data-state="hidden"],
+.cursor-ring[data-state="hidden"] { opacity: 0; }
+
+.cursor-dot::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  translate: -50% -50%;
+  transition: scale 0.25s var(--ease);
+}
+
+/* Sobre algo clicável, o ponto some e o anel cresce */
+.cursor-dot:is([data-state="link"], [data-state="label"])::before { scale: 0; }
+
+.cursor-ring-shape {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transition:
+    width 0.35s var(--ease),
+    height 0.35s var(--ease),
+    background-color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    scale 0.2s var(--ease);
+}
+
+.cursor-ring[data-state="link"] .cursor-ring-shape {
+  width: 58px;
+  height: 58px;
+  background-color: color-mix(in srgb, #fff 12%, transparent);
+}
+
+.cursor-ring[data-pressed] .cursor-ring-shape { scale: 0.82; }
+
+/* Sobre os projetos: círculo cheio na cor de destaque, com o texto do data-cursor */
+.cursor-ring[data-state="label"] { mix-blend-mode: normal; }
+
+.cursor-ring[data-state="label"] .cursor-ring-shape {
+  width: 96px;
+  height: 96px;
+  border-color: transparent;
+  background-color: var(--accent);
+  box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.cursor-label {
+  position: absolute;
+  width: 80px;
+  translate: -50% -50%;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-align: center;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.2s ease, scale 0.35s var(--ease);
+}
+
+.cursor-ring[data-state="label"] .cursor-label { opacity: 1; scale: 1; }

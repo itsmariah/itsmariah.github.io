@@ -53,6 +53,7 @@ export function FeaturedProject({ project, reversed, onOpen }: FeaturedProjectPr
           style={{ rotateX, rotateY, transformPerspective: 1000 }}
           onClick={onOpen}
           aria-label={`${t.projects.viewDetails}: ${project.name}`}
+          data-cursor={t.projects.viewDetails}
         >
           <ProjectCover project={project} playing={hovered} sizes="(max-width: 960px) calc(100vw - 40px), 600px" />
         </m.button>

@@ -4,6 +4,7 @@ import { Backdrop } from './components/Backdrop';
 import { BackToTop } from './components/BackToTop';
 import { CommandPalette } from './components/CommandPalette';
 import { Contact } from './components/Contact';
+import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { KonamiEasterEgg } from './components/KonamiEasterEgg';
@@ -50,6 +51,7 @@ export function App() {
         <BackToTop />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         <KonamiEasterEgg />
+        <CustomCursor />
       </ProjectFilterProvider>
     </ToastProvider>
   );

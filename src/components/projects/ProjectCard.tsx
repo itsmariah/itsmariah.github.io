@@ -42,7 +42,7 @@ export function ProjectCard({ project, onOpen, ref }: ProjectCardProps) {
         <ProjectBadges project={project} showCaseStudy />
         <h3 className="project-card-title">
           {/* O ::after deste botão cobre o card inteiro: clicar em qualquer lugar abre os detalhes */}
-          <button type="button" className="card-open" onClick={onOpen}>
+          <button type="button" className="card-open" onClick={onOpen} data-cursor={t.projects.viewDetails}>
             {project.name}
             <span className="visually-hidden"> — {t.projects.viewDetails}</span>
           </button>
