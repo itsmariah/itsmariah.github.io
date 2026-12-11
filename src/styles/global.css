@@ -3325,6 +3325,10 @@ main:focus { outline: none; }
 }
 
 /* Barra fina que mostra quanto da faixa já passou */
+/* Setas do carrossel (só com mouse) */
+.rail-arrows { display: flex; gap: 8px; }
+.rail-arrows .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
 .rail-progress {
   flex: 0 0 160px;
   height: 2px;

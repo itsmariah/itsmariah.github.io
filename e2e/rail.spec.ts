@@ -60,6 +60,8 @@ test.describe('faixa de outros projetos', () => {
     await expect(track).toBeAttached();
     await expect(page.locator('.rail-hint')).toHaveText('Deslize para o lado para ver mais projetos');
     expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    // No toque, arrastar é o natural: sem setas
+    await expect(page.getByRole('button', { name: 'Próximos projetos' })).toHaveCount(0);
   });
 
   test.describe('com "reduzir movimento"', () => {
@@ -70,6 +72,30 @@ test.describe('faixa de outros projetos', () => {
       await page.goto('/');
       await expect(page.locator('.rail-swipe .rail-track')).toBeAttached();
       await expect(page.locator('.rail-pinned')).toHaveCount(0);
+    });
+
+    test('com mouse, as setas andam com o carrossel', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'setas só com mouse');
+      await page.goto('/');
+      const track = page.locator('.rail-swipe .rail-track');
+      const prev = page.getByRole('button', { name: 'Projetos anteriores' });
+      const next = page.getByRole('button', { name: 'Próximos projetos' });
+      await expect(page.locator('.rail-hint')).toHaveText('Use as setas para ver mais projetos');
+
+      // No início, só dá para ir para a frente
+      await expect(prev).toBeDisabled();
+      await next.click();
+      await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+      await expect(prev).toBeEnabled();
+
+      // Até o fim: a seta da frente desativa
+      // Clica enquanto houver para onde ir; a seta pode desativar entre a checagem e o clique
+      await expect(async () => {
+        if (await next.isEnabled()) await next.click({ timeout: 1000 });
+        await expect(next).toBeDisabled({ timeout: 500 });
+      }).toPass({ timeout: 10_000 });
+      await prev.click();
+      await expect(next).toBeEnabled();
     });
   });
 });

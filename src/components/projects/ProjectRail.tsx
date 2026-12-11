@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { m, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { Project } from '../../data/projects';
@@ -7,6 +7,8 @@ import { ProjectCard } from './ProjectCard';
 
 // Rolagem "presa" só com mouse e tela larga; no toque, prender a rolagem vertical atrapalha
 const PINNED_QUERY = '(min-width: 961px) and (hover: hover) and (pointer: fine)';
+// No carrossel, setas só com mouse: no toque, arrastar é o natural
+const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
@@ -50,9 +52,11 @@ interface RailHeadProps {
   progress: MotionValue<number>;
   /** Dica de como andar com a faixa: rolar a página (painel preso) ou deslizar (carrossel) */
   hint: string;
+  /** Botões extras no fim do cabeçalho (setas do carrossel) */
+  controls?: ReactNode;
 }
 
-function RailHead({ title, progress, hint }: RailHeadProps) {
+function RailHead({ title, progress, hint, controls }: RailHeadProps) {
   // A dica some logo que a faixa começa a andar e volta se a pessoa retornar ao início
   const hintOpacity = useTransform(progress, [0, 0.08], [1, 0]);
   return (
@@ -67,6 +71,7 @@ function RailHead({ title, progress, hint }: RailHeadProps) {
         <span className="rail-progress" aria-hidden="true">
           <m.span className="rail-progress-bar" style={{ scaleX: progress }} />
         </span>
+        {controls}
       </div>
     </div>
   );
@@ -173,13 +178,75 @@ function PinnedRail({ title, projects, onOpen }: ProjectRailProps) {
 
 function SwipeRail({ title, projects, onOpen }: ProjectRailProps) {
   const { t } = useI18n();
+  const trackId = useId();
   const trackRef = useRef<HTMLUListElement>(null);
   const { scrollXProgress } = useScroll({ container: trackRef });
+  const mouse = useMediaQuery(MOUSE_QUERY);
+  const reduceMotion = useReducedMotion();
+
+  // Onde a faixa está: as setas das pontas ficam desativadas, e somem se tudo já cabe na tela
+  const [edges, setEdges] = useState({ start: true, end: false, scrollable: false });
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      setEdges({ start: track.scrollLeft <= 1, end: track.scrollLeft >= max - 1, scrollable: max > 1 });
+    };
+    update();
+    track.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    return () => {
+      track.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, []);
+
+  /** Anda um card (largura + espaço entre eles); o scroll-snap alinha no fim */
+  const step = (direction: 1 | -1) => {
+    const track = trackRef.current;
+    const card = track?.firstElementChild as HTMLElement | null;
+    if (!track || !card) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const arrows = mouse && edges.scrollable;
+  const controls = arrows && (
+    <div className="rail-arrows">
+      <button
+        type="button"
+        className="icon-btn"
+        onClick={() => step(-1)}
+        disabled={edges.start}
+        aria-label={t.projects.railPrev}
+        aria-controls={trackId}
+      >
+        <ChevronLeft size={18} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        onClick={() => step(1)}
+        disabled={edges.end}
+        aria-label={t.projects.railNext}
+        aria-controls={trackId}
+      >
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
 
   return (
     <div className="rail-swipe">
-      <RailHead title={title} progress={scrollXProgress} hint={t.projects.railHintSwipe} />
-      <ul ref={trackRef} className="rail-track" aria-label={title}>
+      <RailHead
+        title={title}
+        progress={scrollXProgress}
+        hint={arrows ? t.projects.railHintArrows : t.projects.railHintSwipe}
+        controls={controls}
+      />
+      <ul ref={trackRef} id={trackId} className="rail-track" aria-label={title}>
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} onOpen={() => onOpen(project.id)} layout={false} />
         ))}
