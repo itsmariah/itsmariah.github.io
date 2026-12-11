@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
-  CalendarCheck, Copy, CornerDownLeft, FileDown, FolderOpen, House, Languages, Layers, Mail, Route, Search, SunMoon, User,
+  CalendarCheck, Copy, CornerDownLeft, FileDown, FolderOpen, House, Languages, Layers, Mail, MousePointer2, Route, Search, SunMoon, User,
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { format, useI18n } from '../i18n/I18nProvider';
 import { profile } from '../data/profile';
 import { SECTIONS, sectionLabel, type SectionId } from '../data/sections';
 import { useCopyEmail } from '../hooks/useClipboard';
+import { useCursorStyle } from '../hooks/useCursorStyle';
 import { useModal } from '../hooks/useModal';
 import { useTheme } from '../hooks/useTheme';
 import { trackEvent } from '../utils/analytics';
 import { matchesQuery } from '../utils/search';
 import { GitHubIcon, LinkedInIcon } from './Icons';
+import { useToast } from './Toast';
 
 type Group = 'navigate' | 'actions' | 'links';
 const GROUPS: Group[] = ['navigate', 'actions', 'links'];
@@ -44,6 +46,8 @@ function scrollToSection(id: SectionId | null) {
 export function PaletteDialog({ onClose }: { onClose: () => void }) {
   const { t, lang, setLang } = useI18n();
   const { toggle } = useTheme();
+  const cursor = useCursorStyle();
+  const notify = useToast();
   const copyEmail = useCopyEmail();
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +65,12 @@ export function PaletteDialog({ onClose }: { onClose: () => void }) {
       id, group: 'navigate', label: sectionLabel(t, id), ...SECTION_META[id], run: () => scrollToSection(id),
     })),
     { id: 'theme', group: 'actions', label: p.toggleTheme, icon: <SunMoon size={17} />, keywords: 'theme tema dark light escuro claro', run: () => toggle() },
+    // Como o botão da navbar, só com mouse: no toque não há cursor para trocar
+    ...(window.matchMedia('(hover: hover) and (pointer: fine)').matches ? [{
+      id: 'cursor', group: 'actions', label: format(p.cycleCursor, { name: t.nav.cursorNames[cursor.style] }), icon: <MousePointer2 size={17} />,
+      keywords: 'cursor mouse ponteiro pointer estilo style retro anel ring rastro trail',
+      run: () => notify(format(t.nav.cursorChanged, { name: t.nav.cursorNames[cursor.cycle()] })),
+    } satisfies Command] : []),
     { id: 'lang', group: 'actions', label: p.switchLang, icon: <Languages size={17} />, keywords: 'language idioma english ingles portugues', run: () => setLang(lang === 'pt' ? 'en' : 'pt') },
     { id: 'copy-email', group: 'actions', label: p.copyEmail, icon: <Copy size={17} />, keywords: `email e-mail copy copiar ${profile.email}`, run: () => { void copyEmail(); } },
     {

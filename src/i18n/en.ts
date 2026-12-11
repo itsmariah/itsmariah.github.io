@@ -206,6 +206,7 @@ export const en: Dictionary = {
     groups: { navigate: 'Navigate', actions: 'Actions', links: 'Links' },
     home: 'Home',
     toggleTheme: 'Toggle light/dark theme',
+    cycleCursor: 'Change cursor style (current: {name})',
     switchLang: 'Mudar para português',
     copyEmail: 'Copy email',
     downloadCv: 'Download résumé (PDF)',

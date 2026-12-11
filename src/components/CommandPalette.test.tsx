@@ -77,6 +77,44 @@ describe('CommandPalette', () => {
     expect(input).toHaveAttribute('aria-activedescendant', options[options.length - 1].id);
   });
 
+  it('troca o estilo do cursor quando há mouse', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query === '(hover: hover) and (pointer: fine)',
+    })) as typeof window.matchMedia;
+    try {
+      const user = userEvent.setup();
+      render(<Harness />);
+
+      await user.keyboard('{Control>}k{/Control}');
+      await user.type(await screen.findByRole('combobox'), 'cursor');
+      const options = screen.getAllByRole('option');
+      expect(options).toHaveLength(1);
+      expect(options[0]).toHaveTextContent('Trocar estilo do cursor (atual: Anel)');
+
+      await user.keyboard('{Enter}');
+      expect(localStorage.getItem('portfolio-cursor')).toBe('retro');
+      expect(await screen.findByText('Cursor: Retrô com rastro')).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+      await user.keyboard('{Control>}k{/Control}');
+      await user.type(await screen.findByRole('combobox'), 'cursor');
+      expect(screen.getByRole('option')).toHaveTextContent('(atual: Retrô com rastro)');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it('não oferece a troca de cursor no toque', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'cursor');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+  });
+
   it('mostra uma mensagem quando nada combina', async () => {
     const user = userEvent.setup();
     render(<Harness />);

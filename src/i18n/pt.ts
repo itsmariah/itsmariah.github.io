@@ -207,6 +207,7 @@ export const pt = {
     groups: { navigate: 'Navegar', actions: 'Ações', links: 'Links' },
     home: 'Início',
     toggleTheme: 'Alternar tema claro/escuro',
+    cycleCursor: 'Trocar estilo do cursor (atual: {name})',
     switchLang: 'Switch to English',
     copyEmail: 'Copiar e-mail',
     downloadCv: 'Baixar currículo (PDF)',
