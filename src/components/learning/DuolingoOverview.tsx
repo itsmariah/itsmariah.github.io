@@ -21,10 +21,12 @@ interface DuolingoOverviewProps {
   /** Da mais recente para a mais antiga */
   snapshots: DuolingoSnapshot[];
   today: string;
+  /** O calendário do registro manual aparece acima? (muda a explicação da fonte) */
+  besideActivity: boolean;
 }
 
 /** Bloco do Duolingo: dados automáticos, mostrados à parte do registro manual de estudos */
-export function DuolingoOverview({ snapshots, today }: DuolingoOverviewProps) {
+export function DuolingoOverview({ snapshots, today, besideActivity }: DuolingoOverviewProps) {
   const { t, lang } = useI18n();
   const d = t.learning.duolingo;
   const latest = snapshots[0];
@@ -51,7 +53,7 @@ export function DuolingoOverview({ snapshots, today }: DuolingoOverviewProps) {
           <h3 className="lj-block-title">{d.title}</h3>
           <p className="lj-source">
             <span className="lj-source-badge is-auto">{d.source}</span>
-            {d.sourceNote}
+            {besideActivity ? d.sourceNote : d.sourceNoteAlone}
           </p>
         </div>
         <a className="lj-github-link" href={`https://www.duolingo.com/profile/${encodeURIComponent(latest.username)}`} target="_blank" rel="noopener noreferrer">

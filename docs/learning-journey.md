@@ -18,6 +18,7 @@ O GitHub Pages não executa código no servidor. Para ter persistência real e e
 - **Proteção no servidor**: Row Level Security. Toda escrita exige que o usuário logado esteja na tabela `admins` (`public.is_admin()`). O visitante (papel `anon`) não tem permissão de escrita nem nos grants da tabela; mesmo que alguém altere o JavaScript do site, o banco recusa.
 - **Público x privado**:
   - Atividades: o visitante lê só as colunas públicas. As **observações** (`notes`) são privadas: o papel `anon` não tem permissão de leitura nessa coluna.
+  - Bloco "Atividade de estudo": pode ser ocultado pelo painel (`journey_settings.show_activity`). Oculto, ele some do site e o RLS também impede o visitante de ler as atividades pela API; o Duolingo e as retrospectivas continuam.
   - Retrospectivas: o visitante só enxerga linhas com `status = 'published'`.
 - **Chave no front-end**: só a chave pública (publishable/anon). A chave `service_role` nunca entra no projeto.
 

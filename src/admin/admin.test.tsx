@@ -26,6 +26,8 @@ const api = vi.hoisted(() => ({
   setRecapStatus: vi.fn(),
   deleteRecap: vi.fn(),
   getDuolingoSyncStatus: vi.fn(),
+  getActivityVisibility: vi.fn(),
+  setActivityVisibility: vi.fn(),
 }));
 vi.mock('../learning/adminApi', () => api);
 
@@ -55,6 +57,7 @@ beforeEach(() => {
   api.listActivities.mockResolvedValue([activity]);
   api.listRecaps.mockResolvedValue([recap]);
   api.getDuolingoSyncStatus.mockResolvedValue(null);
+  api.getActivityVisibility.mockResolvedValue(true);
 });
 
 describe('acesso ao painel', () => {
@@ -86,6 +89,39 @@ describe('acesso ao painel', () => {
     expect(await screen.findByRole('heading', { name: 'Sem acesso' })).toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     expect(api.listActivities).not.toHaveBeenCalled();
+  });
+});
+
+describe('visibilidade da atividade de estudo', () => {
+  it('oculta e volta a exibir no site', async () => {
+    api.setActivityVisibility.mockImplementation(async (visible: boolean) => visible);
+    render(<AdminApp />);
+    const box = await screen.findByRole('region', { name: /atividade de estudo no site/i });
+    expect(within(box).getByText('Visível')).toBeInTheDocument();
+
+    await userEvent.click(within(box).getByRole('button', { name: 'Ocultar do site' }));
+    expect(api.setActivityVisibility).toHaveBeenLastCalledWith(false);
+    expect(await within(box).findByText('Oculta')).toBeInTheDocument();
+    expect(screen.getByText('Atividade de estudo oculta do site.')).toBeInTheDocument();
+
+    await userEvent.click(within(box).getByRole('button', { name: 'Exibir no site' }));
+    expect(api.setActivityVisibility).toHaveBeenLastCalledWith(true);
+    expect(await within(box).findByText('Visível')).toBeInTheDocument();
+  });
+
+  it('se o banco recusar, avisa e mantém o estado', async () => {
+    api.setActivityVisibility.mockRejectedValue({ code: '42501' });
+    render(<AdminApp />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ocultar do site' }));
+    expect(await screen.findByText(/não tem permissão/i)).toBeInTheDocument();
+    expect(screen.getByText('Visível')).toBeInTheDocument();
+  });
+
+  it('sem a migração, explica o que falta', async () => {
+    api.getActivityVisibility.mockResolvedValue(null);
+    render(<AdminApp />);
+    expect(await screen.findByText(/rode antes a migração/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar do site' })).not.toBeInTheDocument();
   });
 });
 

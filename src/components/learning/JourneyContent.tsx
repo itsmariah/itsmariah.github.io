@@ -10,7 +10,7 @@ import { JourneySkeleton } from './JourneySkeleton';
 import { RecapShowcase } from './RecapShowcase';
 import './learning.css';
 
-const EMPTY: JourneyData = { categories: [], activities: [], recaps: [], duolingo: [] };
+const EMPTY: JourneyData = { showActivity: true, categories: [], activities: [], recaps: [], duolingo: [] };
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: JourneyData };
 
@@ -47,11 +47,11 @@ export default function JourneyContent() {
     );
   }
 
-  const { activities, categories, recaps, duolingo } = state.data;
+  const { showActivity, activities, categories, recaps, duolingo } = state.data;
   return (
     <div className="lj-content">
-      <ActivityOverview activities={activities} categories={categories} today={today} />
-      <DuolingoOverview snapshots={duolingo} today={today} />
+      {showActivity && <ActivityOverview activities={activities} categories={categories} today={today} />}
+      <DuolingoOverview snapshots={duolingo} today={today} besideActivity={showActivity} />
       <RecapShowcase recaps={recaps} />
     </div>
   );

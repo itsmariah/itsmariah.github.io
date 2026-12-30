@@ -119,6 +119,18 @@
 .admin-sync.is-ok svg { color: var(--success); }
 .admin-sync.is-error { color: var(--danger); }
 
+/* Mostrar ou ocultar a "Atividade de estudo" no site */
+.admin-visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.admin-visibility-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1rem; }
+.admin-visibility .admin-muted { margin-top: 4px; }
+
 /* ── Formulários ── */
 .admin-form { display: grid; gap: 18px; scroll-margin-top: 24px; }
 

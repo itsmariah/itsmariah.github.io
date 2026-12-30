@@ -1,6 +1,7 @@
 // Leituras e escritas do painel. Toda escrita passa pelo RLS do banco (só contas em `admins`);
 // as checagens da interface são só conveniência.
 import type { Session } from '@supabase/supabase-js';
+import { isMissingTable } from './errors';
 import { CATEGORY_COLUMNS } from './publicApi';
 import { getAdminClient } from './supabase';
 import type { Activity, ActivityCategory, ActivityInput, Recap, RecapInput, RecapStatus } from './types';
@@ -96,6 +97,24 @@ export async function deleteActivity(id: string) {
   const { data, error } = await db.from('learning_activities').delete().eq('id', id).select('id');
   if (error) throw error;
   if (!data?.length) throw { code: '42501' };
+}
+
+/** O bloco "Atividade de estudo" aparece no site? (null se a migração journey_settings ainda não rodou) */
+export async function getActivityVisibility(): Promise<boolean | null> {
+  const db = await getAdminClient();
+  const { data, error } = await db.from('journey_settings').select('show_activity').maybeSingle();
+  if (isMissingTable(error)) return null;
+  if (error) throw error;
+  return (data as { show_activity: boolean } | null)?.show_activity ?? null;
+}
+
+export async function setActivityVisibility(visible: boolean): Promise<boolean> {
+  const db = await getAdminClient();
+  // Como na exclusão: sem permissão, o RLS não dá erro, só não altera nada
+  const { data, error } = await db.from('journey_settings').update({ show_activity: visible }).eq('id', true).select('show_activity');
+  if (error) throw error;
+  if (!data?.length) throw { code: '42501' };
+  return (data[0] as { show_activity: boolean }).show_activity;
 }
 
 // ── Retrospectivas ──

@@ -6,6 +6,7 @@ import { friendlyMessage } from '../learning/errors';
 import { certificateById, projectById } from '../learning/references';
 import type { Activity, ActivityCategory } from '../learning/types';
 import { ActivityForm } from './ActivityForm';
+import { ActivityVisibility } from './ActivityVisibility';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DuolingoStatus } from './DuolingoStatus';
 import { useFeedback } from './Feedback';
@@ -78,6 +79,7 @@ export function ActivitiesPanel() {
         )}
       </div>
 
+      <ActivityVisibility />
       <DuolingoStatus />
 
       {editing !== null && (

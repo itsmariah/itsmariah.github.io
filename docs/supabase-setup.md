@@ -16,6 +16,8 @@ Passo a passo para ligar o calendário de atividade e as retrospectivas a um ban
 
 Isso cria as tabelas `activity_categories`, `learning_activities`, `monthly_recaps` e `admins`, as 7 categorias iniciais, as permissões e as regras de Row Level Security.
 
+3. Faça o mesmo com `supabase/migrations/20261230120000_journey_settings.sql`, que permite ocultar a "Atividade de estudo" pelo painel. Sem ela, o bloco fica sempre visível.
+
 (Se usar a Supabase CLI: `supabase link` e depois `supabase db push`.)
 
 ## 3. Fechar o cadastro e criar a sua conta
@@ -65,6 +67,7 @@ Para buscar na hora, fora do horário agendado: `select public.duolingo_fetch('i
 
 - Endereço: `https://itsmariah.github.io/admin/` (fora do Google, do sitemap e das métricas).
 - **Atividades**: "Nova atividade", preencha título, categoria e data (duração, projeto, curso e observações são opcionais) e clique em "Registrar atividade". Cada atividade aparece no calendário público no dia informado. As **observações** ficam só no painel.
+- **Atividade de estudo no site**: no topo da aba Atividades, "Ocultar do site" e "Exibir no site" controlam o bloco inteiro para os visitantes. Nada é apagado, e vale na próxima vez que a página for carregada.
 - **Retrospectivas**: "Nova retrospectiva", escolha mês e ano e escreva título, resumo e as quatro partes. Nos textos, linhas começando com `- ` viram itens de lista. Marque os projetos e as habilidades do mês. Depois escolha "Salvar rascunho" (não aparece no site) ou "Publicar" (o resumo é obrigatório). Na lista, o ícone de olho publica e despublica.
 
 ## Criar uma categoria nova

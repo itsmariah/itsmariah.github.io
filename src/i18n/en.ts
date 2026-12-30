@@ -176,6 +176,7 @@ export const en: Dictionary = {
       title: 'Duolingo',
       source: 'Automatic',
       sourceNote: 'Read from my public Duolingo profile every 3 hours. Kept apart from the manual log and not counted in the calendar above.',
+      sourceNoteAlone: 'Read from my public Duolingo profile every 3 hours.',
       profile: 'Duolingo profile',
       streak: 'Streak',
       since: 'since {date}',

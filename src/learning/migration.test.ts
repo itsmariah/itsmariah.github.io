@@ -103,6 +103,30 @@ describe('atividades', () => {
   });
 });
 
+describe('preferências', () => {
+  const set = (value: boolean) => `update public.journey_settings set show_activity = ${value} where id = true returning show_activity`;
+  const publicCount = async () => (await anon('select id from public.learning_activities')).rows.length;
+
+  it('admin oculta: o visitante deixa de ler as atividades, a admin não; exibir traz tudo de volta', async () => {
+    const before = await publicCount();
+    expect(before).toBeGreaterThan(0);
+    expect((await admin(set(false))).rows).toEqual([{ show_activity: false }]);
+    expect((await anon('select show_activity from public.journey_settings')).rows).toEqual([{ show_activity: false }]);
+    expect(await publicCount()).toBe(0);
+    expect((await admin('select id from public.learning_activities')).rows).toHaveLength(before);
+    await admin(set(true));
+    expect(await publicCount()).toBe(before);
+  });
+
+  it('visitante e conta comum não alteram; ninguém cria nem apaga a linha', async () => {
+    await expect(anon(set(false))).rejects.toThrow(denied);
+    expect((await other(set(false))).rows).toHaveLength(0);
+    await expect(admin('insert into public.journey_settings default values')).rejects.toThrow(denied);
+    await expect(admin('delete from public.journey_settings')).rejects.toThrow(denied);
+    expect((await anon('select show_activity from public.journey_settings')).rows).toEqual([{ show_activity: true }]);
+  });
+});
+
 describe('categorias e administradores', () => {
   it('categoria nova pode ser criada pelo admin; em uso não pode ser apagada', async () => {
     await admin(`insert into public.activity_categories (slug, label_pt, label_en, sort_order) values ('podcasts', 'Podcasts', 'Podcasts', 80)`);

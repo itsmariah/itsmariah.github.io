@@ -177,6 +177,7 @@ export const pt = {
       title: 'Duolingo',
       source: 'Automático',
       sourceNote: 'Lido do meu perfil público do Duolingo a cada 3 horas. Fica separado do registro manual e não entra no calendário acima.',
+      sourceNoteAlone: 'Lido do meu perfil público do Duolingo a cada 3 horas.',
       profile: 'Perfil no Duolingo',
       streak: 'Ofensiva',
       since: 'desde {date}',

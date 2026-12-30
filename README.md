@@ -36,7 +36,7 @@ Portfólio de **Maria Mariah**, desenvolvedora front-end. Feito do zero com Reac
 - Calendário de estudos no estilo das contribuições do GitHub (últimos 12 meses, por intensidade), com detalhes de cada dia, sequência e distribuição por categoria. É um registro manual, separado das contribuições reais do GitHub
 - Bloco do Duolingo atualizado sozinho a cada 3 horas (ofensiva, XP por idioma e XP por dia), buscado pelo próprio Supabase e mostrado à parte do registro manual
 - Retrospectivas mensais escritas à mão, com a mais recente em destaque e o histórico abaixo
-- Painel privado em `/admin/` para registrar atividades e escrever, publicar e despublicar retrospectivas, com dados no Supabase (Postgres + Row Level Security). Decisões em [docs/learning-journey.md](docs/learning-journey.md), configuração em [docs/supabase-setup.md](docs/supabase-setup.md)
+- Painel privado em `/admin/` para registrar atividades e escrever, publicar e despublicar retrospectivas e ocultar ou exibir a atividade de estudo, com dados no Supabase (Postgres + Row Level Security). Decisões em [docs/learning-journey.md](docs/learning-journey.md), configuração em [docs/supabase-setup.md](docs/supabase-setup.md)
 
 **Detalhes**
 - Português e inglês, abrindo no idioma do navegador

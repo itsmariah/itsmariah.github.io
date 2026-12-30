@@ -15,6 +15,9 @@ export class LearningError extends Error {
   }
 }
 
+/** A tabela ainda não existe no banco (migração não rodada)? */
+export const isMissingTable = (error: { code?: string } | null) => error?.code === 'PGRST205' || error?.code === '42P01';
+
 export function friendlyMessage(error: unknown): string {
   if (error instanceof LearningError) return error.message;
   const e = (error ?? {}) as ErrorLike;

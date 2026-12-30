@@ -20,6 +20,7 @@ const categories = [
 ];
 
 const data: JourneyData = {
+  showActivity: true,
   categories,
   activities: [
     { id: 'a1', title: 'Estudei RLS', category: 'programming', activity_date: today, duration_minutes: 90, project_id: 'mistydoces', certificate_id: null },
@@ -163,8 +164,18 @@ describe('JourneyContent', () => {
     expect(screen.queryByRole('heading', { name: 'Duolingo' })).not.toBeInTheDocument();
   });
 
+  it('com a atividade de estudo oculta, o resto continua e o Duolingo não cita o calendário', async () => {
+    fetchJourney.mockResolvedValue({ ...data, showActivity: false, activities: [] });
+    renderContent();
+    expect(await screen.findByRole('heading', { name: 'Duolingo' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Novembro: banco de dados' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Atividade de estudo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    expect(screen.queryByText(/calendário/i)).not.toBeInTheDocument();
+  });
+
   it('estados vazios quando ainda não há registros', async () => {
-    fetchJourney.mockResolvedValue({ categories, activities: [], recaps: [], duolingo: [] });
+    fetchJourney.mockResolvedValue({ showActivity: true, categories, activities: [], recaps: [], duolingo: [] });
     renderContent();
     expect(await screen.findByText('Os registros de estudo começam em breve.')).toBeInTheDocument();
     expect(screen.getByText('A primeira retrospectiva ainda está sendo escrita.')).toBeInTheDocument();

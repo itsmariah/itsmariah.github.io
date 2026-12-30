@@ -61,15 +61,16 @@ export const duolingoSnapshots = () => [
 
 const table = (request: Request) => new URL(request.url()).pathname.replace('/rest/v1/', '');
 
-/** Site público: responde às três leituras da seção e anota o que foi pedido */
-export async function mockPublicSupabase(page: Page) {
+/** Site público: responde às leituras da seção e anota o que foi pedido */
+export async function mockPublicSupabase(page: Page, { showActivity = true } = {}) {
   const requests: Request[] = [];
   await page.route(`${SUPABASE_URL}/rest/v1/**`, (route) => {
     const request = route.request();
     requests.push(request);
     if (request.method() !== 'GET') return route.fulfill({ status: 401, json: { code: '42501', message: 'permission denied' } });
     const body = {
-      activity_categories: categories, learning_activities: publicActivities(), monthly_recaps: publishedRecaps, duolingo_snapshots: duolingoSnapshots(),
+      journey_settings: [{ show_activity: showActivity }],
+      activity_categories: categories, learning_activities: showActivity ? publicActivities() : [], monthly_recaps: publishedRecaps, duolingo_snapshots: duolingoSnapshots(),
     }[table(request)];
     return route.fulfill({ json: body ?? [] });
   });
@@ -85,6 +86,7 @@ const fakeJwt = (sub: string) => {
 export async function mockAdminSupabase(page: Page) {
   const user = { id: 'u-admin', email: 'eu@exemplo.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
   const rows = [{ ...publicActivities()[0], notes: 'nota privada', created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-01T10:00:00Z' }];
+  const settings = { show_activity: true };
   const writes: { method: string; body: unknown }[] = [];
 
   await page.route(`${SUPABASE_URL}/auth/v1/**`, (route) => {
@@ -109,6 +111,14 @@ export async function mockAdminSupabase(page: Page) {
     const single = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object');
     if (name === 'admins') return route.fulfill({ json: single ? { user_id: user.id } : [{ user_id: user.id }] });
     if (name === 'activity_categories') return route.fulfill({ json: categories });
+    if (name === 'journey_settings') {
+      if (request.method() === 'PATCH') {
+        const body = request.postDataJSON() as typeof settings;
+        writes.push({ method: 'PATCH', body });
+        Object.assign(settings, body);
+      }
+      return route.fulfill({ json: [settings] });
+    }
     if (name === 'monthly_recaps') return route.fulfill({ json: [] });
     if (name === 'learning_activities') {
       if (request.method() === 'GET') return route.fulfill({ json: rows });

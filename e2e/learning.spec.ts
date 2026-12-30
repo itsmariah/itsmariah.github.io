@@ -59,6 +59,16 @@ test.describe('Learning Journey (site público)', () => {
     expect(activities.headers()['apikey']).toBe(SUPABASE_KEY);
   });
 
+  test('atividade de estudo oculta no painel some do site; o resto continua', async ({ page }) => {
+    await mockPublicSupabase(page, { showActivity: false });
+    await page.goto('/#aprendizado');
+    const s = section(page);
+    await expect(s.getByRole('heading', { name: 'Duolingo' })).toBeVisible();
+    await expect(s.getByRole('heading', { name: 'Novembro: dados de verdade' })).toBeVisible();
+    await expect(s.getByRole('heading', { name: 'Atividade de estudo' })).toHaveCount(0);
+    await expect(s.getByRole('grid')).toHaveCount(0);
+  });
+
   test('calendário pelo teclado', async ({ page }) => {
     await openSection(page);
     const grid = section(page).getByRole('grid');
@@ -140,6 +150,23 @@ test.describe('painel /admin/', () => {
     await expect(page.getByText('Atividade registrada.')).toBeVisible();
     expect(writes).toEqual([{ method: 'POST', body: expect.objectContaining({ title: 'Revisão de SQL', category: 'programming', duration_minutes: 45 }) }]);
     await expect(page.getByText('Revisão de SQL')).toBeVisible();
+  });
+
+  test('oculta a atividade de estudo, e a escolha continua depois de recarregar', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { writes } = await mockAdminSupabase(page);
+    await page.goto('/admin/');
+    await page.getByLabel('E-mail').fill('eu@exemplo.com');
+    await page.getByLabel('Senha').fill('senha-certa');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    const box = page.getByRole('region', { name: /atividade de estudo no site/i });
+    await box.getByRole('button', { name: 'Ocultar do site' }).click();
+    await expect(box.getByText('Oculta', { exact: true })).toBeVisible();
+    expect(writes).toEqual([{ method: 'PATCH', body: { show_activity: false } }]);
+    await page.reload();
+    await expect(box.getByRole('button', { name: 'Exibir no site' })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include('.admin-visibility').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
   });
 
   test('acessibilidade do login (axe)', async ({ page }) => {
