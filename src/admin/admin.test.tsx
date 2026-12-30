@@ -83,6 +83,27 @@ describe('acesso ao painel', () => {
     expect(await screen.findByText('E-mail ou senha incorretos.')).toBeInTheDocument();
   });
 
+  it('exibe e oculta a senha sem enviar o formulário, e volta a ocultar ao entrar', async () => {
+    api.getSession.mockResolvedValue(null);
+    api.signIn.mockRejectedValue({ message: 'Invalid login credentials' });
+    render(<AdminApp />);
+    await userEvent.type(await screen.findByLabelText('E-mail'), 'eu@exemplo.com');
+    const password = screen.getByLabelText('Senha');
+    await userEvent.type(password, 'segredo');
+    expect(password).toHaveAttribute('type', 'password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exibir senha' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('segredo');
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar senha' }));
+    expect(password).toHaveAttribute('type', 'password');
+    expect(api.signIn).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exibir senha' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('conta logada que não é admin não vê o painel', async () => {
     api.isAdmin.mockResolvedValue(false);
     render(<AdminApp />);

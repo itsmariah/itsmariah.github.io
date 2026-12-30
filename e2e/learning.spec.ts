@@ -124,7 +124,7 @@ test.describe('painel /admin/', () => {
     await mockAdminSupabase(page);
     await page.goto('/admin/');
     await page.getByLabel('E-mail').fill('eu@exemplo.com');
-    await page.getByLabel('Senha').fill('errada');
+    await page.getByLabel('Senha', { exact: true }).fill('errada');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('E-mail ou senha incorretos.')).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
@@ -134,7 +134,7 @@ test.describe('painel /admin/', () => {
     const { writes } = await mockAdminSupabase(page);
     await page.goto('/admin/');
     await page.getByLabel('E-mail').fill('eu@exemplo.com');
-    await page.getByLabel('Senha').fill('senha-certa');
+    await page.getByLabel('Senha', { exact: true }).fill('senha-certa');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     await expect(page.getByRole('tab', { name: 'Atividades' })).toHaveAttribute('aria-selected', 'true');
@@ -157,7 +157,7 @@ test.describe('painel /admin/', () => {
     const { writes } = await mockAdminSupabase(page);
     await page.goto('/admin/');
     await page.getByLabel('E-mail').fill('eu@exemplo.com');
-    await page.getByLabel('Senha').fill('senha-certa');
+    await page.getByLabel('Senha', { exact: true }).fill('senha-certa');
     await page.getByRole('button', { name: 'Entrar' }).click();
     const box = page.getByRole('region', { name: /atividade de estudo no site/i });
     await box.getByRole('button', { name: 'Ocultar do site' }).click();

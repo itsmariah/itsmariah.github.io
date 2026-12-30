@@ -164,6 +164,27 @@
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Senha do login com o botão de exibir/ocultar dentro do campo */
+.admin-password { position: relative; }
+.admin .form-group .admin-password input { width: 100%; padding-right: 48px; }
+/* O Edge põe um botão próprio: sem isso, apareceriam dois */
+.admin-password input::-ms-reveal { display: none; }
+
+.admin-password-toggle {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  width: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.admin-password-toggle:hover { color: var(--text); }
+.admin-password-toggle:focus-visible { outline-offset: -2px; }
+
 .admin [aria-invalid="true"] { border-color: var(--danger) !important; }
 
 .admin-optional { font-weight: 400; color: var(--text-subtle); }

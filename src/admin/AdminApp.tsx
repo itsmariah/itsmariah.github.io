@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { CalendarCheck, LogOut, NotebookPen } from 'lucide-react';
+import { CalendarCheck, Eye, EyeOff, LogOut, NotebookPen } from 'lucide-react';
 import { getSession, isAdmin, onSessionChange, signIn, signOut } from '../learning/adminApi';
 import { friendlyMessage } from '../learning/errors';
 import { isSupabaseConfigured } from '../learning/supabase';
@@ -94,6 +94,7 @@ function LoginForm() {
   const notify = useFeedback();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -105,6 +106,7 @@ function LoginForm() {
     }
     setBusy(true);
     setError('');
+    setShowPassword(false);
     try {
       await signIn(email.trim(), password);
       notify('Login feito.');
@@ -125,7 +127,27 @@ function LoginForm() {
         </div>
         <div className="form-group">
           <label htmlFor="admin-password">Senha</label>
-          <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <div className="admin-password">
+            <input
+              id="admin-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="admin-password-toggle"
+              onClick={() => setShowPassword((show) => !show)}
+              aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
+              title={showPassword ? 'Ocultar senha' : 'Exibir senha'}
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
